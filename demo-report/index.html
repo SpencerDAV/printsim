@@ -38,6 +38,17 @@ nav a:hover,nav a:focus-visible{border-color:var(--acc);outline:none}
 .tools button{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:0 14px;min-height:44px;cursor:pointer}
 .tools button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
 .tools button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.marks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.mk{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;display:grid;place-items:center}
+.mk span{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--c);background:color-mix(in srgb,var(--c) 28%,transparent);color:#fff;font:600 13px/1 Geist,system-ui,sans-serif;display:grid;place-items:center;text-shadow:0 1px 2px #000;transition:transform .12s}
+.mk:hover span,.mk.on span,.mk:focus-visible span{transform:scale(1.3)}
+.mk:focus-visible{outline:none}
+.mk[data-off]{display:none}
+.note{position:absolute;top:12px;right:12px;width:min(320px,calc(100% - 24px));background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c,var(--acc));padding:14px 40px 14px 16px;font-size:15px;line-height:1.45}
+.note p{margin:0 0 8px}.note .nk{font-weight:600}
+.note a{color:var(--ink);font-weight:500}
+.note .x{position:absolute;top:2px;right:2px;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:24px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.mk span{transition:none}}
 .cap{max-width:1240px;margin:0 auto;padding:10px 20px 0;color:var(--mute);font-size:14px}
 section{padding:44px 0 8px;border-bottom:1px solid var(--line)}
 section:last-of-type{border-bottom:0}
@@ -68,6 +79,11 @@ footer{padding:28px 20px 48px;color:var(--mute);font-size:14px}
 <div class="stage" id="stage">
 <canvas id="cv" aria-label="3D model of the simulated print. Drag to turn, scroll or pinch to zoom."></canvas>
 <div class="load" id="load"><span id="lt">Loading the simulated print…</span><div class="bar"><i id="lb"></i></div></div>
+<div class="marks" id="marks" hidden></div>
+<div class="note" id="note" hidden role="dialog" aria-live="polite">
+<button class="x" id="noteX" type="button" aria-label="Close">&times;</button>
+<p class="nk" id="noteK"></p><p id="noteT"></p><a id="noteA" href="#strings">Read the lesson &darr;</a>
+</div>
 <div class="tools" id="tools" hidden>
 <button id="v-angle" type="button">Angle</button>
 <button id="v-top" type="button">Top</button>
@@ -75,7 +91,7 @@ footer{padding:28px 20px 48px;color:var(--mute);font-size:14px}
 <button id="spin" type="button" aria-pressed="false">Turn</button>
 </div>
 </div>
-<p class="cap">The simulated print, after fixing the stringing. Drag to turn it, scroll or pinch to zoom. Every ridge you see is one line of melted plastic. The thin black walls along the bottom are supports, which get snapped off after printing.</p>
+<p class="cap">The simulated print, after fixing the stringing. Tap a numbered marker to see what the simulation found there; each number matches a lesson below. Drag to turn it, scroll or pinch to zoom. Every ridge you see is one line of melted plastic. The thin black walls along the bottom are supports, which get snapped off after printing.</p>
 
 <nav class="scroll" aria-label="Sections">
 <a href="#part">The part</a><a href="#strings">1. Strings</a><a href="#overhangs">2. Overhangs</a><a href="#supports">3. Which side down</a><a href="#colour">4. Two colours</a>
@@ -239,9 +255,75 @@ if (!window.THREE) {
   document.getElementById('v-top').addEventListener('click', () => view('top'));
   document.getElementById('v-side').addEventListener('click', () => view('side'));
 
+  // Markers: model millimetres about the part's centre, z from the bed. n = the way the
+  // spot faces, so a marker on the far side of the part hides.
+  const kinds = {
+    1: { name: 'Strings', c: '#3ea0ff', to: '#strings' },
+    2: { name: 'Overhang', c: '#ff4f00', to: '#overhangs' },
+    3: { name: 'Supports', c: '#ff4fa8', to: '#supports' }
+  };
+  const panels = [[-90, 222, 48], [180, 228, 55], [0, 222, 55], [90, 211, 48]];
+  const marks = [];
+  for (const [deg, strings, lip] of panels) {
+    const a = deg * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+    const b = a + 18 * Math.PI / 180;
+    marks.push({ k: 1, p: [25 * ca, 25 * sa, 7.65], n: [0, 0, 1],
+      t: `On the original slice, ${strings} strings formed on this panel's top layers, mostly where the fill lines end at its curved edge. Retracting on every move removed them all.` });
+    marks.push({ k: 2, p: [29.9 * ca, 29.9 * sa, 6.1], n: [ca, sa, 0],
+      t: `This panel's first layer, at 6.2 mm, hangs about 2 mm out past the disc's rounded edge: about ${lip} mm² of plastic printed over air.` });
+    marks.push({ k: 3, p: [29.7 * Math.cos(b), 29.7 * Math.sin(b), 5.75], n: [Math.cos(b), Math.sin(b), 0],
+      t: 'The slicer starts a support here at 5.6 mm, in mid-air. There is nothing under it to stand on, so it cannot hold up the ledge above.' });
+  }
+  marks.push({ k: 1, p: [1, -7.6, 7.65], n: [0, 0, 1],
+    t: "On the original slice, 92 strings formed on the pentagon's top layers. Retracting on every move removed them all." });
+
+  const layer = document.getElementById('marks'), note = document.getElementById('note');
+  marks.forEach((m, i) => {
+    const kd = kinds[m.k];
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'mk'; el.style.setProperty('--c', kd.c);
+    el.setAttribute('aria-label', `${m.k}, ${kd.name}: show what was found here`);
+    const s = document.createElement('span'); s.textContent = String(m.k); el.append(s);
+    el.addEventListener('click', () => openNote(i));
+    layer.append(el);
+    m.el = el;
+    m.w = new THREE.Vector3(m.p[0], m.p[1], m.p[2] - 4); // into the part's own frame
+    m.nv = new THREE.Vector3(...m.n);
+  });
+  function openNote(i) {
+    const m = marks[i], kd = kinds[m.k];
+    marks.forEach(o => o.el.classList.toggle('on', o === m));
+    note.style.setProperty('--c', kd.c);
+    document.getElementById('noteK').textContent = `${m.k} · ${kd.name}`;
+    document.getElementById('noteT').textContent = m.t;
+    document.getElementById('noteA').href = kd.to;
+    note.hidden = false;
+    setSpin(false);
+  }
+  document.getElementById('noteX').addEventListener('click', () => {
+    note.hidden = true; marks.forEach(o => o.el.classList.remove('on'));
+  });
+
+  const pw = new THREE.Vector3(), nw = new THREE.Vector3(), to = new THREE.Vector3();
+  function placeMarks() {
+    if (layer.hidden) return;
+    const w = stage.clientWidth, h = stage.clientHeight;
+    part.updateMatrixWorld();
+    for (const m of marks) {
+      pw.copy(m.w); part.localToWorld(pw);
+      nw.copy(m.nv).applyQuaternion(part.quaternion);
+      to.copy(cam.position).sub(pw).normalize();
+      const facing = nw.dot(to) > -0.1;
+      pw.project(cam);
+      if (!facing || pw.z > 1) { m.el.dataset.off = ''; continue; }
+      delete m.el.dataset.off;
+      m.el.style.transform = `translate(${((pw.x + 1) / 2 * w).toFixed(1)}px,${((1 - pw.y) / 2 * h).toFixed(1)}px)`;
+    }
+  }
+
   let shown = true;
   const io = new IntersectionObserver(e => { shown = e[0].isIntersecting; }); io.observe(stage);
-  (function tick() { requestAnimationFrame(tick); if (!shown) return; controls.update(); renderer.render(scene, cam); })();
+  (function tick() { requestAnimationFrame(tick); if (!shown) return; controls.update(); renderer.render(scene, cam); placeMarks(); })();
 
   Promise.all(files.map((f, i) => load(i))).then(bufs => {
     for (const b of bufs) {
@@ -257,6 +339,7 @@ if (!window.THREE) {
     }
     document.getElementById('load').hidden = true;
     document.getElementById('tools').hidden = false;
+    layer.hidden = false;
   }).catch(err => { lt.textContent = 'The model could not load: ' + err.message; });
 }
 }
