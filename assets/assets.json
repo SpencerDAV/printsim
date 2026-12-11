@@ -1,0 +1,871 @@
+{
+ "friezes": {
+  "threads": {
+   "file": "frieze-threads.webp",
+   "w": 901,
+   "h": 160,
+   "kb": 43,
+   "source": "out/page/dividers/div-threads.png",
+   "pattern": "strings",
+   "material": "pla",
+   "shows": "threads drawn across every travel, and the towers they hang between",
+   "params": {
+    "gap": 14.0,
+    "post_width": 4.0,
+    "layers": 16,
+    "retract_mm": 0.0,
+    "travel_speed": 90.0,
+    "print_speed": 30.0,
+    "temperature": 215.0,
+    "fan": 0.0
+   }
+  },
+  "sag": {
+   "file": "frieze-sag.webp",
+   "w": 1392,
+   "h": 160,
+   "kb": 23,
+   "source": "out/page/dividers/div-sag.png",
+   "pattern": "drape",
+   "material": "pla",
+   "shows": "four layers of strand drooping into each other across the span",
+   "params": {
+    "span": 24.0,
+    "post_width": 5.0,
+    "post_layers": 12,
+    "strands": 3,
+    "pitch": 1.2,
+    "drape_layers": 4,
+    "speed": 22.0,
+    "fan": 0.0,
+    "temperature": 215.0
+   }
+  },
+  "flow": {
+   "file": "frieze-flow.webp",
+   "w": 774,
+   "h": 160,
+   "kb": 25,
+   "source": "out/page/dividers/div-flow.png",
+   "pattern": "modulated",
+   "material": "pla",
+   "shows": "beads swelling and pinching as the commanded flow swings along them",
+   "params": {
+    "length": 24.0,
+    "lead": 4.0,
+    "lines": 6,
+    "pitch": 0.8,
+    "speed": 35.0,
+    "flow_amp": 0.55,
+    "wavelength": 6.0,
+    "temperature": 215.0,
+    "fan": 0.0
+   }
+  }
+ },
+ "rasters": {
+  "hero-iso": {
+   "source": "out/page/hero-iso.png",
+   "source_px": [
+    2400,
+    1728
+   ],
+   "note": "S1 hero, markers overlaid in the page",
+   "served": [
+    {
+     "file": "hero-iso.webp",
+     "w": 1200,
+     "h": 864,
+     "kb": 17
+    },
+    {
+     "file": "hero-iso@2400.webp",
+     "w": 2400,
+     "h": 1728,
+     "kb": 41
+    }
+   ]
+  },
+  "sag-side": {
+   "source": "out/page/sag-side-tight.png",
+   "source_px": [
+    2400,
+    600
+   ],
+   "note": "S3 sag card; --tight side view",
+   "served": [
+    {
+     "file": "sag-side.webp",
+     "w": 760,
+     "h": 190,
+     "kb": 7
+    },
+    {
+     "file": "sag-side@1520.webp",
+     "w": 1520,
+     "h": 380,
+     "kb": 16
+    }
+   ]
+  },
+  "card-thread": {
+   "source": "out/page/ab-plain-iso.png",
+   "source_px": [
+    2000,
+    1440
+   ],
+   "note": "S3 threads card",
+   "served": [
+    {
+     "file": "card-thread.webp",
+     "w": 700,
+     "h": 504,
+     "kb": 16
+    },
+    {
+     "file": "card-thread@1400.webp",
+     "w": 1400,
+     "h": 1008,
+     "kb": 43
+    }
+   ]
+  },
+  "ab-cold": {
+   "source": "out/page/ab-cold-side.png",
+   "source_px": [
+    2000,
+    267
+   ],
+   "note": "S4 left: 195 C",
+   "served": [
+    {
+     "file": "ab-cold.webp",
+     "w": 1150,
+     "h": 154,
+     "kb": 13
+    },
+    {
+     "file": "ab-cold@2000.webp",
+     "w": 2000,
+     "h": 267,
+     "kb": 27
+    }
+   ]
+  },
+  "ab-hot": {
+   "source": "out/page/ab-hot-side.png",
+   "source_px": [
+    2000,
+    267
+   ],
+   "note": "S4 right: 235 C",
+   "served": [
+    {
+     "file": "ab-hot.webp",
+     "w": 1150,
+     "h": 154,
+     "kb": 12
+    },
+    {
+     "file": "ab-hot@2000.webp",
+     "w": 2000,
+     "h": 267,
+     "kb": 26
+    }
+   ]
+  },
+  "sheet-strings": {
+   "source": "out/page/sheet-strings-cliff@2x.png",
+   "source_px": [
+    2508,
+    1694
+   ],
+   "note": "S5 contact sheet, full bleed",
+   "served": [
+    {
+     "file": "sheet-strings.webp",
+     "w": 1254,
+     "h": 847,
+     "kb": 68
+    },
+    {
+     "file": "sheet-strings@2508.webp",
+     "w": 2508,
+     "h": 1694,
+     "kb": 153
+    }
+   ]
+  },
+  "card-bond": {
+   "source": "docs/validation/bond-stack-iso.png",
+   "source_px": [
+    1400,
+    1008
+   ],
+   "note": "S3 bond card",
+   "served": [
+    {
+     "file": "card-bond.webp",
+     "w": 700,
+     "h": 504,
+     "kb": 7
+    },
+    {
+     "file": "card-bond@1400.webp",
+     "w": 1400,
+     "h": 1008,
+     "kb": 17
+    }
+   ]
+  },
+  "card-soft": {
+   "source": "docs/validation/thermal-stack-T+0.00s-iso.png",
+   "source_px": [
+    1400,
+    1008
+   ],
+   "note": "S3 soft-layer card",
+   "served": [
+    {
+     "file": "card-soft.webp",
+     "w": 700,
+     "h": 504,
+     "kb": 9
+    },
+    {
+     "file": "card-soft@1400.webp",
+     "w": 1400,
+     "h": 1008,
+     "kb": 20
+    }
+   ]
+  },
+  "card-ooze": {
+   "source": "docs/validation/deposit-corner-island-iso.png",
+   "source_px": [
+    1400,
+    1008
+   ],
+   "note": "S3 ooze card",
+   "served": [
+    {
+     "file": "card-ooze.webp",
+     "w": 700,
+     "h": 504,
+     "kb": 5
+    },
+    {
+     "file": "card-ooze@1400.webp",
+     "w": 1400,
+     "h": 1008,
+     "kb": 12
+    }
+   ]
+  },
+  "fx-lattice-a": {
+   "source": "out/page/effects/lattice-a.png",
+   "source_px": [
+    1600,
+    1136
+   ],
+   "note": "effects card",
+   "served": [
+    {
+     "file": "fx-lattice-a.webp",
+     "w": 560,
+     "h": 398,
+     "kb": 15
+    },
+    {
+     "file": "fx-lattice-a@1120.webp",
+     "w": 1120,
+     "h": 795,
+     "kb": 33
+    }
+   ]
+  },
+  "fx-lattice-b": {
+   "source": "out/page/effects/lattice-b.png",
+   "source_px": [
+    1600,
+    1136
+   ],
+   "note": "effects card",
+   "served": [
+    {
+     "file": "fx-lattice-b.webp",
+     "w": 560,
+     "h": 398,
+     "kb": 14
+    },
+    {
+     "file": "fx-lattice-b@1120.webp",
+     "w": 1120,
+     "h": 795,
+     "kb": 31
+    }
+   ]
+  },
+  "fx-drape-a": {
+   "source": "out/page/effects/drape-a.png",
+   "source_px": [
+    1600,
+    265
+   ],
+   "note": "effects card",
+   "served": [
+    {
+     "file": "fx-drape-a.webp",
+     "w": 760,
+     "h": 126,
+     "kb": 7
+    },
+    {
+     "file": "fx-drape-a@1520.webp",
+     "w": 1520,
+     "h": 252,
+     "kb": 20
+    }
+   ]
+  },
+  "fx-drape-b": {
+   "source": "out/page/effects/drape-b.png",
+   "source_px": [
+    1600,
+    265
+   ],
+   "note": "effects card",
+   "served": [
+    {
+     "file": "fx-drape-b.webp",
+     "w": 760,
+     "h": 126,
+     "kb": 7
+    },
+    {
+     "file": "fx-drape-b@1520.webp",
+     "w": 1520,
+     "h": 252,
+     "kb": 18
+    }
+   ]
+  },
+  "fx-strings-a": {
+   "source": "out/page/effects/strings-a.png",
+   "source_px": [
+    928,
+    772
+   ],
+   "note": "effects card",
+   "served": [
+    {
+     "file": "fx-strings-a.webp",
+     "w": 560,
+     "h": 466,
+     "kb": 8
+    }
+   ]
+  },
+  "fx-strings-b": {
+   "source": "out/page/effects/strings-b.png",
+   "source_px": [
+    928,
+    772
+   ],
+   "note": "effects card",
+   "served": [
+    {
+     "file": "fx-strings-b.webp",
+     "w": 560,
+     "h": 466,
+     "kb": 5
+    }
+   ]
+  },
+  "hair-0": {
+   "source": "out/page/hair/hair-0.png",
+   "source_px": [
+    1075,
+    802
+   ],
+   "note": "hair demo frame",
+   "served": [
+    {
+     "file": "hair-0.webp",
+     "w": 700,
+     "h": 522,
+     "kb": 16
+    },
+    {
+     "file": "hair-0@1075.webp",
+     "w": 1075,
+     "h": 802,
+     "kb": 28
+    }
+   ]
+  },
+  "hair-1": {
+   "source": "out/page/hair/hair-1.png",
+   "source_px": [
+    1075,
+    802
+   ],
+   "note": "hair demo frame",
+   "served": [
+    {
+     "file": "hair-1.webp",
+     "w": 700,
+     "h": 522,
+     "kb": 17
+    },
+    {
+     "file": "hair-1@1075.webp",
+     "w": 1075,
+     "h": 802,
+     "kb": 29
+    }
+   ]
+  },
+  "hair-2": {
+   "source": "out/page/hair/hair-2.png",
+   "source_px": [
+    1075,
+    802
+   ],
+   "note": "hair demo frame",
+   "served": [
+    {
+     "file": "hair-2.webp",
+     "w": 700,
+     "h": 522,
+     "kb": 18
+    },
+    {
+     "file": "hair-2@1075.webp",
+     "w": 1075,
+     "h": 802,
+     "kb": 31
+    }
+   ]
+  },
+  "hair-3": {
+   "source": "out/page/hair/hair-3.png",
+   "source_px": [
+    1075,
+    802
+   ],
+   "note": "hair demo frame",
+   "served": [
+    {
+     "file": "hair-3.webp",
+     "w": 700,
+     "h": 522,
+     "kb": 20
+    },
+    {
+     "file": "hair-3@1075.webp",
+     "w": 1075,
+     "h": 802,
+     "kb": 33
+    }
+   ]
+  },
+  "hair-4": {
+   "source": "out/page/hair/hair-4.png",
+   "source_px": [
+    1075,
+    802
+   ],
+   "note": "hair demo frame",
+   "served": [
+    {
+     "file": "hair-4.webp",
+     "w": 700,
+     "h": 522,
+     "kb": 23
+    },
+    {
+     "file": "hair-4@1075.webp",
+     "w": 1075,
+     "h": 802,
+     "kb": 39
+    }
+   ]
+  },
+  "hair-5": {
+   "source": "out/page/hair/hair-5.png",
+   "source_px": [
+    1075,
+    802
+   ],
+   "note": "hair demo frame",
+   "served": [
+    {
+     "file": "hair-5.webp",
+     "w": 700,
+     "h": 522,
+     "kb": 19
+    },
+    {
+     "file": "hair-5@1075.webp",
+     "w": 1075,
+     "h": 802,
+     "kb": 31
+    }
+   ]
+  },
+  "hair-6": {
+   "source": "out/page/hair/hair-6.png",
+   "source_px": [
+    1075,
+    802
+   ],
+   "note": "hair demo frame",
+   "served": [
+    {
+     "file": "hair-6.webp",
+     "w": 700,
+     "h": 522,
+     "kb": 17
+    },
+    {
+     "file": "hair-6@1075.webp",
+     "w": 1075,
+     "h": 802,
+     "kb": 29
+    }
+   ]
+  },
+  "hair-7": {
+   "source": "out/page/hair/hair-7.png",
+   "source_px": [
+    1075,
+    802
+   ],
+   "note": "hair demo frame",
+   "served": [
+    {
+     "file": "hair-7.webp",
+     "w": 700,
+     "h": 522,
+     "kb": 19
+    },
+    {
+     "file": "hair-7@1075.webp",
+     "w": 1075,
+     "h": 802,
+     "kb": 32
+    }
+   ]
+  },
+  "hair-8": {
+   "source": "out/page/hair/hair-8.png",
+   "source_px": [
+    1075,
+    802
+   ],
+   "note": "hair demo frame",
+   "served": [
+    {
+     "file": "hair-8.webp",
+     "w": 700,
+     "h": 522,
+     "kb": 22
+    },
+    {
+     "file": "hair-8@1075.webp",
+     "w": 1075,
+     "h": 802,
+     "kb": 37
+    }
+   ]
+  },
+  "hair-9": {
+   "source": "out/page/hair/hair-9.png",
+   "source_px": [
+    1075,
+    802
+   ],
+   "note": "hair demo frame",
+   "served": [
+    {
+     "file": "hair-9.webp",
+     "w": 700,
+     "h": 522,
+     "kb": 28
+    },
+    {
+     "file": "hair-9@1075.webp",
+     "w": 1075,
+     "h": 802,
+     "kb": 47
+    }
+   ]
+  },
+  "critter-0": {
+   "source": "out/page/critter/critter-0.png",
+   "source_px": [
+    1189,
+    1039
+   ],
+   "note": "critter demo frame",
+   "served": [
+    {
+     "file": "critter-0.webp",
+     "w": 700,
+     "h": 612,
+     "kb": 24
+    },
+    {
+     "file": "critter-0@1189.webp",
+     "w": 1189,
+     "h": 1039,
+     "kb": 48
+    }
+   ]
+  },
+  "critter-1": {
+   "source": "out/page/critter/critter-1.png",
+   "source_px": [
+    1189,
+    1039
+   ],
+   "note": "critter demo frame",
+   "served": [
+    {
+     "file": "critter-1.webp",
+     "w": 700,
+     "h": 612,
+     "kb": 29
+    },
+    {
+     "file": "critter-1@1189.webp",
+     "w": 1189,
+     "h": 1039,
+     "kb": 56
+    }
+   ]
+  },
+  "critter-2": {
+   "source": "out/page/critter/critter-2.png",
+   "source_px": [
+    1189,
+    1039
+   ],
+   "note": "critter demo frame",
+   "served": [
+    {
+     "file": "critter-2.webp",
+     "w": 700,
+     "h": 612,
+     "kb": 35
+    },
+    {
+     "file": "critter-2@1189.webp",
+     "w": 1189,
+     "h": 1039,
+     "kb": 67
+    }
+   ]
+  },
+  "critter-3": {
+   "source": "out/page/critter/critter-3.png",
+   "source_px": [
+    1189,
+    1039
+   ],
+   "note": "critter demo frame",
+   "served": [
+    {
+     "file": "critter-3.webp",
+     "w": 700,
+     "h": 612,
+     "kb": 44
+    },
+    {
+     "file": "critter-3@1189.webp",
+     "w": 1189,
+     "h": 1039,
+     "kb": 82
+    }
+   ]
+  },
+  "critter-1g": {
+   "source": "out/page/critter-0g/v003-1g.png",
+   "source_px": [
+    1146,
+    916
+   ],
+   "note": "critter Earth vs orbit (D101)",
+   "served": [
+    {
+     "file": "critter-1g.webp",
+     "w": 560,
+     "h": 448,
+     "kb": 23
+    },
+    {
+     "file": "critter-1g@1120.webp",
+     "w": 1120,
+     "h": 895,
+     "kb": 56
+    }
+   ]
+  },
+  "critter-0g": {
+   "source": "out/page/critter-0g/v003-0g.png",
+   "source_px": [
+    1146,
+    916
+   ],
+   "note": "critter Earth vs orbit (D101)",
+   "served": [
+    {
+     "file": "critter-0g.webp",
+     "w": 560,
+     "h": 448,
+     "kb": 28
+    },
+    {
+     "file": "critter-0g@1120.webp",
+     "w": 1120,
+     "h": 895,
+     "kb": 65
+    }
+   ]
+  },
+  "choc-heart": {
+   "source": "out/chocolate-heart/heart-iso.png",
+   "source_px": [
+    1600,
+    1200
+   ],
+   "note": "chocolate heart",
+   "served": [
+    {
+     "file": "choc-heart.webp",
+     "w": 560,
+     "h": 420,
+     "kb": 22
+    },
+    {
+     "file": "choc-heart@1120.webp",
+     "w": 1120,
+     "h": 840,
+     "kb": 69
+    }
+   ]
+  }
+ },
+ "videos": {
+  "cheese-tower": {
+   "source": "out/dome/tower-build-realtime.mp4",
+   "note": "spray-cheese tower, real time (D98); simulation only, no reference footage",
+   "file": "cheese-tower.mp4",
+   "poster": "cheese-tower.webp",
+   "w": 960,
+   "h": 768,
+   "kb": 180
+  }
+ },
+ "svgs": {
+  "tornado.dark": {
+   "source": "docs/validation/tornado.dark.svg",
+   "note": "S7/S8 plot",
+   "background_removed": true,
+   "kb": 40
+  },
+  "tornado.light": {
+   "source": "docs/validation/tornado.light.svg",
+   "note": "S7/S8 plot",
+   "background_removed": true,
+   "kb": 40
+  },
+  "convergence.dark": {
+   "source": "docs/validation/convergence.dark.svg",
+   "note": "S7/S8 plot",
+   "background_removed": true,
+   "kb": 16
+  },
+  "convergence.light": {
+   "source": "docs/validation/convergence.light.svg",
+   "note": "S7/S8 plot",
+   "background_removed": true,
+   "kb": 16
+  },
+  "cost.dark": {
+   "source": "docs/validation/cost.dark.svg",
+   "note": "S7/S8 plot",
+   "background_removed": true,
+   "kb": 31
+  },
+  "cost.light": {
+   "source": "docs/validation/cost.light.svg",
+   "note": "S7/S8 plot",
+   "background_removed": true,
+   "kb": 31
+  },
+  "gates.dark": {
+   "source": "docs/validation/gates.dark.svg",
+   "note": "S7/S8 plot",
+   "background_removed": true,
+   "kb": 26
+  },
+  "gates.light": {
+   "source": "docs/validation/gates.light.svg",
+   "note": "S7/S8 plot",
+   "background_removed": true,
+   "kb": 26
+  },
+  "profile.dark": {
+   "source": "docs/validation/profile.dark.svg",
+   "note": "S7/S8 plot",
+   "background_removed": true,
+   "kb": 42
+  },
+  "profile.light": {
+   "source": "docs/validation/profile.light.svg",
+   "note": "S7/S8 plot",
+   "background_removed": true,
+   "kb": 42
+  }
+ },
+ "sweeps": {
+  "sweep-strings": {
+   "source": "out/page/sweep-strings-cliff",
+   "note": "S5, embedded live",
+   "files": 61,
+   "kb": 1058
+  },
+  "search-drape": {
+   "source": "out/search/drape-bond10",
+   "note": "S6, embedded live",
+   "files": 106,
+   "kb": 923
+  }
+ },
+ "hand_svg": {
+  "favicon": {
+   "source": "web/svg/favicon.svg",
+   "kb": 0.7
+  },
+  "mark": {
+   "source": "web/svg/mark.svg",
+   "kb": 0.5
+  },
+  "order-preservation": {
+   "source": "web/svg/order-preservation.svg",
+   "kb": 3.6
+  }
+ },
+ "og": {
+  "file": "og-card.png",
+  "w": 1200,
+  "h": 630,
+  "kb": 256
+ },
+ "surface": {
+  "dark": "#1a1a19",
+  "light": "#fcfcfb"
+ }
+}

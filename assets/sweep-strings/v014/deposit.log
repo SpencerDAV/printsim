@@ -1,0 +1,7 @@
+  T at +0.00 s:   59.8 ..  195.7 C, 81.7% of segments above T_solid -> out\page\sweep-strings-cliff\v014\v014.T+0.00s.ply
+  bond: 2329 interfaces, tau_eq 5.0 .. 258.6 ms (area-weighted median 28.0 ms) -> out\page\sweep-strings-cliff\v014\v014.bond.ply
+  thermal: 8592 nodes, 2481 steps, energy balance +1.6e-11, median t_solidify 7.09 s
+v014: 7 strands, 5260 sections
+  delivered 25.5909 mm^3, represented 25.3742 mm^3, stationary 0.2167 mm^3
+  mass error +0.000%   ooze 0.4% of delivered at the nozzle, 0.4% of the geometry landed on a travel
+  mesh 168334 verts, 336640 tris -> out\page\sweep-strings-cliff\v014\v014.ply

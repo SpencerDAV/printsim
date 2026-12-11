@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>drape - search results</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --plane: #f9f9f7; --surface: #fcfcfb;
+  --ink: #0b0b0b; --ink-2: #52514e; --ink-3: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --wash: #f0efec;
+  --ring: rgba(11,11,11,0.10);
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a;
+  --critical: #d03b3b;
+  --ramp: #86b6ef,#6da7ec,#5598e7,#3987e5,#2a78d6,#256abf,#1c5cab,#184f95,#104281,#0d366b;
+}
+@media (prefers-color-scheme: dark) {
+  .viz-root {
+    color-scheme: dark;
+    --plane: #0d0d0d; --surface: #1a1a19;
+    --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #898781;
+    --grid: #2c2c2a; --axis: #383835; --wash: #383835;
+    --ring: rgba(255,255,255,0.10);
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70;
+    --ramp: #184f95,#1c5cab,#256abf,#2a78d6,#3987e5,#5598e7,#6da7ec,#86b6ef,#9ec5f4,#b7d3f6;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--plane); }
+body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.viz-root { color: var(--ink); background: var(--plane); min-height: 100vh; padding: 24px; }
+.wrap { max-width: 1240px; margin: 0 auto; }
+h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+h2 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+.sub { color: var(--ink-2); margin: 0 0 16px; }
+.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 16px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; margin-bottom: 12px; }
+.controls label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--ink-2); }
+select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--axis);
+  border-radius: 6px; padding: 4px 8px; min-width: 120px; }
+.check { flex-direction: row !important; align-items: center; gap: 6px !important; padding-bottom: 6px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+.chart-card { position: relative; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font-family: inherit; }
+.tick { fill: var(--ink-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+.axis-title { fill: var(--ink-2); font-size: 12px; }
+.direct { fill: var(--ink-2); font-size: 11px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin: 0 0 8px; min-height: 18px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.key { display: inline-block; width: 14px; height: 2px; border-radius: 1px; }
+.dotkey { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+.hollow { background: transparent !important; border: 2px solid var(--ink-3); width: 9px; height: 9px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--ring);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+  min-width: 150px; display: none; z-index: 2; }
+.tip b { font-size: 14px; font-weight: 600; display: block; }
+.tip .muted { color: var(--ink-3); }
+.tip .row { display: flex; gap: 8px; justify-content: space-between; color: var(--ink-2); }
+.note { color: var(--ink-2); font-size: 13px; margin: 10px 0 0; }
+.note ul { margin: 4px 0 0; padding-left: 18px; }
+.detail dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: 13px; }
+.detail dt { color: var(--ink-2); }
+.detail dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+.detail .group { margin: 12px 0 4px; font-size: 12px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.04em; }
+.detail img { width: 100%; border-radius: 6px; margin-top: 8px; border: 1px solid var(--ring); }
+.files { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; }
+a { color: var(--s1); }
+.hero { display: flex; gap: 28px; flex-wrap: wrap; margin: 0 0 16px; }
+.stat .label { font-size: 12px; color: var(--ink-2); }
+.stat .value { font-size: 22px; font-weight: 600; }
+.table-card { margin-top: 16px; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th button { all: unset; cursor: pointer; color: var(--ink-2); font-weight: 600; }
+th button:focus-visible, tbody tr:focus-visible { outline: 2px solid var(--s1); outline-offset: -2px; }
+td { font-variant-numeric: tabular-nums; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--wash); }
+tbody tr.sel { background: var(--wash); box-shadow: inset 3px 0 0 var(--s1); }
+.failed { color: var(--ink); }
+.failed::before { content: "\2715  "; color: var(--critical); font-weight: 700; }
+.band { color: var(--ink-3); }
+.claim { color: var(--ink-2); font-size: 12px; margin-top: 16px; max-width: 900px; }
+</style>
+</head>
+<body>
+<div class="viz-root"><div class="wrap">
+  <h1 id="title"></h1>
+  <p class="sub" id="subtitle"></p>
+  <div class="hero" id="hero"></div>
+  <div class="controls" id="controls"></div>
+  <div class="layout">
+    <div class="card chart-card" id="chart-card">
+      <div class="legend" id="legend"></div>
+      <svg id="chart" role="img" aria-labelledby="chart-desc"><desc id="chart-desc"></desc></svg>
+      <div class="tip" id="tip"></div>
+      <div class="note" id="bandnote"></div>
+    </div>
+    <div class="card detail" id="detail"><h2>Select a run</h2>
+      <p class="note">Click a point or a table row to see all its numbers and files.</p></div>
+  </div>
+  <div class="card table-card"><h2>Every run</h2><table id="table"></table></div>
+  <p class="claim" id="claim"></p>
+</div></div>
+<script id="data" type="application/json">{"kind": "search", "pattern": "drape", "params": ["fan", "speed", "temperature"], "fixed": {}, "units": {"span": "mm", "post_width": "mm", "post_layers": "layers", "strands": "count", "pitch": "mm", "drape_layers": "layers", "stagger": "0/1", "speed": "mm/s", "flow": "ratio", "fan": "0-1", "fan_air_speed": "m/s", "temperature": "C", "retract_mm": "mm"}, "metrics": ["seconds", "delivered_mm3", "mass_error", "ooze_pct", "threads", "threads_bridged", "threads_broke", "t_solidify_median_s", "energy_error", "bond_median_ms", "spans", "span_max_mm", "sag_max_mm", "sag_mean_mm", "sag_first_mm", "sag_last_mm", "span_last_mm", "on_floor"], "options": {"material": "pla", "machine": "generic-fff-0.4", "bands": ["cooling"]}, "rows": [{"variant": "e000", "status": "ok", "values": {"fan": 1.0, "speed": 25.0, "temperature": 210.0, "seconds": 37.45, "delivered_mm3": 48.7817, "mass_error": -4.66294e-15, "ooze_pct": 0.0780007, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.4996, "energy_error": -5.36509e-11, "bond_median_ms": 12.5626, "spans": 12.0, "span_max_mm": 9.805, "sag_max_mm": 0.483852, "sag_mean_mm": 0.306287, "sag_first_mm": 0.479651, "sag_last_mm": 0.151012, "span_last_mm": 5.405, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0780007, "ooze_pct_hi": 0.0780007, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.43969, "t_solidify_median_s_hi": 10.0918, "bond_median_ms_lo": 5.99623, "bond_median_ms_hi": 23.5176, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.805, "span_max_mm_hi": 9.805, "sag_max_mm_lo": 0.477037, "sag_max_mm_hi": 0.490498, "sag_mean_mm_lo": 0.301868, "sag_mean_mm_hi": 0.312572, "sag_first_mm_lo": 0.47342, "sag_first_mm_hi": 0.485758, "sag_last_mm_lo": 0.143755, "sag_last_mm_hi": 0.158873, "span_last_mm_lo": 5.305, "span_last_mm_hi": 5.505, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 0.0, "objective": 0.483852, "violation": 0.0, "feasible": true}, "files": {"gcode": "e000/e000.gcode", "log": "e000/deposit.log", "json": "e000/e000.deposit.json"}}, {"variant": "e001", "status": "ok", "values": {"fan": 0.75, "speed": 25.0, "temperature": 210.0, "seconds": 79.05, "delivered_mm3": 48.7817, "mass_error": -4.66294e-15, "ooze_pct": 0.0780007, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.91898, "energy_error": -7.84566e-11, "bond_median_ms": 12.8164, "spans": 12.0, "span_max_mm": 9.805, "sag_max_mm": 0.493602, "sag_mean_mm": 0.315801, "sag_first_mm": 0.489168, "sag_last_mm": 0.160229, "span_last_mm": 5.505, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0780007, "ooze_pct_hi": 0.0780007, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.4822, "t_solidify_median_s_hi": 10.9533, "bond_median_ms_lo": 6.10781, "bond_median_ms_hi": 24.7274, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.805, "span_max_mm_hi": 9.805, "sag_max_mm_lo": 0.486041, "sag_max_mm_hi": 0.501189, "sag_mean_mm_lo": 0.30798, "sag_mean_mm_hi": 0.320918, "sag_first_mm_lo": 0.482198, "sag_first_mm_hi": 0.496223, "sag_last_mm_lo": 0.15192, "sag_last_mm_hi": 0.16856, "span_last_mm_lo": 5.405, "span_last_mm_hi": 5.605, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 1.0, "objective": 0.493602, "violation": 0.0, "feasible": true}, "files": {"gcode": "e001/e001.gcode", "log": "e001/deposit.log", "json": "e001/e001.deposit.json"}}, {"variant": "e002", "status": "ok", "values": {"fan": 1.0, "speed": 17.5, "temperature": 210.0, "seconds": 94.07, "delivered_mm3": 48.8246, "mass_error": -4.996e-15, "ooze_pct": 0.0618636, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.6932, "energy_error": -2.84995e-11, "bond_median_ms": 12.173, "spans": 12.0, "span_max_mm": 9.8035, "sag_max_mm": 0.475037, "sag_mean_mm": 0.301164, "sag_first_mm": 0.473681, "sag_last_mm": 0.143415, "span_last_mm": 5.3025, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0618636, "ooze_pct_hi": 0.0618636, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.55657, "t_solidify_median_s_hi": 9.8992, "bond_median_ms_lo": 5.89564, "bond_median_ms_hi": 22.6053, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.8035, "span_max_mm_hi": 9.8035, "sag_max_mm_lo": 0.468232, "sag_max_mm_hi": 0.481735, "sag_mean_mm_lo": 0.294094, "sag_mean_mm_hi": 0.305137, "sag_first_mm_lo": 0.467267, "sag_first_mm_hi": 0.479994, "sag_last_mm_lo": 0.136265, "sag_last_mm_hi": 0.145261, "span_last_mm_lo": 5.2045, "span_last_mm_hi": 5.3025, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 2.0, "objective": 0.475037, "violation": 0.0, "feasible": true}, "files": {"gcode": "e002/e002.gcode", "log": "e002/deposit.log", "json": "e002/e002.deposit.json"}}, {"variant": "e003", "status": "ok", "values": {"fan": 1.0, "speed": 32.5, "temperature": 210.0, "seconds": 75.9, "delivered_mm3": 48.7566, "mass_error": -1.08802e-14, "ooze_pct": 0.0877534, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.47187, "energy_error": 2.07222e-11, "bond_median_ms": 12.7967, "spans": 12.0, "span_max_mm": 9.8085, "sag_max_mm": 0.489294, "sag_mean_mm": 0.311579, "sag_first_mm": 0.483299, "sag_last_mm": 0.158326, "span_last_mm": 5.512, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0877534, "ooze_pct_hi": 0.0877534, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.3724, "t_solidify_median_s_hi": 9.95312, "bond_median_ms_lo": 6.06561, "bond_median_ms_hi": 24.8535, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.8085, "span_max_mm_hi": 9.8085, "sag_max_mm_lo": 0.482577, "sag_max_mm_hi": 0.495813, "sag_mean_mm_lo": 0.305352, "sag_mean_mm_hi": 0.316397, "sag_first_mm_lo": 0.477262, "sag_first_mm_hi": 0.489199, "sag_last_mm_lo": 0.150459, "sag_last_mm_hi": 0.160443, "span_last_mm_lo": 5.408, "span_last_mm_hi": 5.512, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 3.0, "objective": 0.489294, "violation": 0.0, "feasible": true}, "files": {"gcode": "e003/e003.gcode", "log": "e003/deposit.log", "json": "e003/e003.deposit.json"}}, {"variant": "e004", "status": "ok", "values": {"fan": 1.0, "speed": 25.0, "temperature": 201.25, "seconds": 91.99, "delivered_mm3": 48.7972, "mass_error": 1.79856e-14, "ooze_pct": 0.0821673, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.2701, "energy_error": -1.10574e-11, "bond_median_ms": 9.82576, "spans": 12.0, "span_max_mm": 9.805, "sag_max_mm": 0.445235, "sag_mean_mm": 0.267279, "sag_first_mm": 0.43999, "sag_last_mm": 0.110137, "span_last_mm": 4.805, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0821673, "ooze_pct_hi": 0.0821673, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.31117, "t_solidify_median_s_hi": 9.6997, "bond_median_ms_lo": 4.65884, "bond_median_ms_hi": 18.4282, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.805, "span_max_mm_hi": 9.805, "sag_max_mm_lo": 0.438745, "sag_max_mm_hi": 0.451679, "sag_mean_mm_lo": 0.262144, "sag_mean_mm_hi": 0.272705, "sag_first_mm_lo": 0.434208, "sag_first_mm_hi": 0.445771, "sag_last_mm_lo": 0.104372, "sag_last_mm_hi": 0.116161, "span_last_mm_lo": 4.705, "span_last_mm_hi": 4.905, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 4.0, "objective": 0.445235, "violation": 0.0174236, "feasible": false}, "files": {"gcode": "e004/e004.gcode", "log": "e004/deposit.log", "json": "e004/e004.deposit.json"}}, {"variant": "e005", "status": "ok", "values": {"fan": 1.0, "speed": 25.0, "temperature": 218.75, "seconds": 94.78, "delivered_mm3": 48.7721, "mass_error": 6.88338e-15, "ooze_pct": 0.0726441, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.67638, "energy_error": -4.95019e-11, "bond_median_ms": 15.9791, "spans": 12.0, "span_max_mm": 9.805, "sag_max_mm": 0.522854, "sag_mean_mm": 0.347331, "sag_first_mm": 0.520124, "sag_last_mm": 0.189757, "span_last_mm": 5.805, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0726441, "ooze_pct_hi": 0.0726441, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.54437, "t_solidify_median_s_hi": 10.4438, "bond_median_ms_lo": 7.62737, "bond_median_ms_hi": 29.992, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.805, "span_max_mm_hi": 9.805, "sag_max_mm_lo": 0.515829, "sag_max_mm_hi": 0.529573, "sag_mean_mm_lo": 0.340778, "sag_mean_mm_hi": 0.354024, "sag_first_mm_lo": 0.513523, "sag_first_mm_hi": 0.52646, "sag_last_mm_lo": 0.180972, "sag_last_mm_hi": 0.199448, "span_last_mm_lo": 5.705, "span_last_mm_hi": 5.905, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 5.0, "objective": 0.522854, "violation": 0.0, "feasible": true}, "files": {"gcode": "e005/e005.gcode", "log": "e005/deposit.log", "json": "e005/e005.deposit.json"}}, {"variant": "e006", "status": "ok", "values": {"fan": 0.75, "speed": 17.5, "temperature": 210.0, "seconds": 95.98, "delivered_mm3": 48.8246, "mass_error": -4.996e-15, "ooze_pct": 0.0618636, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 7.227, "energy_error": -4.91805e-11, "bond_median_ms": 12.4729, "spans": 12.0, "span_max_mm": 9.8035, "sag_max_mm": 0.484974, "sag_mean_mm": 0.307901, "sag_first_mm": 0.483505, "sag_last_mm": 0.151959, "span_last_mm": 5.4005, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0618636, "ooze_pct_hi": 0.0618636, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.61193, "t_solidify_median_s_hi": 11.0376, "bond_median_ms_lo": 5.96433, "bond_median_ms_hi": 23.3011, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.8035, "span_max_mm_hi": 9.8035, "sag_max_mm_lo": 0.477359, "sag_max_mm_hi": 0.492695, "sag_mean_mm_lo": 0.302898, "sag_mean_mm_hi": 0.315912, "sag_first_mm_lo": 0.476287, "sag_first_mm_hi": 0.490848, "sag_last_mm_lo": 0.144304, "sag_last_mm_hi": 0.160423, "span_last_mm_lo": 5.3025, "span_last_mm_hi": 5.502, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 6.0, "objective": 0.484974, "violation": 0.0, "feasible": true}, "files": {"gcode": "e006/e006.gcode", "log": "e006/deposit.log", "json": "e006/e006.deposit.json"}}, {"variant": "e007", "status": "ok", "values": {"fan": 1.0, "speed": 10.0, "temperature": 210.0, "seconds": 117.09, "delivered_mm3": 48.9039, "mass_error": 8.88178e-16, "ooze_pct": 0.0421822, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.9146, "energy_error": -7.9551e-10, "bond_median_ms": 11.9389, "spans": 12.0, "span_max_mm": 9.802, "sag_max_mm": 0.463192, "sag_mean_mm": 0.284627, "sag_first_mm": 0.463192, "sag_last_mm": 0.129714, "span_last_mm": 5.102, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0421822, "ooze_pct_hi": 0.0421822, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.59753, "t_solidify_median_s_hi": 10.847, "bond_median_ms_lo": 5.81398, "bond_median_ms_hi": 20.746, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.802, "span_max_mm_hi": 9.802, "sag_max_mm_lo": 0.456741, "sag_max_mm_hi": 0.469589, "sag_mean_mm_lo": 0.279153, "sag_mean_mm_hi": 0.294183, "sag_first_mm_lo": 0.456741, "sag_first_mm_hi": 0.469589, "sag_last_mm_lo": 0.12314, "sag_last_mm_hi": 0.131413, "span_last_mm_lo": 5.002, "span_last_mm_hi": 5.102, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 7.0, "objective": 0.463192, "violation": 0.0, "feasible": true}, "files": {"gcode": "e007/e007.gcode", "log": "e007/deposit.log", "json": "e007/e007.deposit.json"}}, {"variant": "e008", "status": "ok", "values": {"fan": 1.0, "speed": 17.5, "temperature": 201.25, "seconds": 94.34, "delivered_mm3": 48.8705, "mass_error": 1.44329e-14, "ooze_pct": 0.0626875, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.3637, "energy_error": -2.01518e-11, "bond_median_ms": 9.4472, "spans": 12.0, "span_max_mm": 9.8035, "sag_max_mm": 0.437337, "sag_mean_mm": 0.262184, "sag_first_mm": 0.437337, "sag_last_mm": 0.104035, "span_last_mm": 4.704, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0626875, "ooze_pct_hi": 0.0626875, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.43327, "t_solidify_median_s_hi": 9.4467, "bond_median_ms_lo": 4.53971, "bond_median_ms_hi": 17.4487, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.8035, "span_max_mm_hi": 9.8035, "sag_max_mm_lo": 0.431318, "sag_max_mm_hi": 0.443469, "sag_mean_mm_lo": 0.252548, "sag_mean_mm_hi": 0.266855, "sag_first_mm_lo": 0.431318, "sag_first_mm_hi": 0.443376, "sag_last_mm_lo": 0.0944662, "sag_last_mm_hi": 0.105399, "span_last_mm_lo": 4.5045, "span_last_mm_hi": 4.704, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 8.0, "objective": 0.437337, "violation": 0.0552798, "feasible": false}, "files": {"gcode": "e008/e008.gcode", "log": "e008/deposit.log", "json": "e008/e008.deposit.json"}}, {"variant": "e009", "status": "ok", "values": {"fan": 1.0, "speed": 17.5, "temperature": 218.75, "seconds": 95.56, "delivered_mm3": 48.7952, "mass_error": 1.19904e-14, "ooze_pct": 0.0607515, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.8619, "energy_error": -2.53015e-11, "bond_median_ms": 15.3194, "spans": 12.0, "span_max_mm": 9.8035, "sag_max_mm": 0.513799, "sag_mean_mm": 0.339861, "sag_first_mm": 0.512299, "sag_last_mm": 0.180669, "span_last_mm": 5.705, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0607515, "ooze_pct_hi": 0.0607515, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.63947, "t_solidify_median_s_hi": 10.2647, "bond_median_ms_lo": 7.43192, "bond_median_ms_hi": 28.5049, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.8035, "span_max_mm_hi": 9.8035, "sag_max_mm_lo": 0.506738, "sag_max_mm_hi": 0.520621, "sag_mean_mm_lo": 0.335358, "sag_mean_mm_hi": 0.344755, "sag_first_mm_lo": 0.505548, "sag_first_mm_hi": 0.518816, "sag_last_mm_lo": 0.178144, "sag_last_mm_hi": 0.189501, "span_last_mm_lo": 5.705, "span_last_mm_hi": 5.8065, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 9.0, "objective": 0.513799, "violation": 0.0, "feasible": true}, "files": {"gcode": "e009/e009.gcode", "log": "e009/deposit.log", "json": "e009/e009.deposit.json"}}, {"variant": "e010", "status": "ok", "values": {"fan": 0.75, "speed": 10.0, "temperature": 210.0, "seconds": 131.08, "delivered_mm3": 48.9039, "mass_error": 8.88178e-16, "ooze_pct": 0.0421822, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 7.3282, "energy_error": -7.94979e-10, "bond_median_ms": 12.1274, "spans": 12.0, "span_max_mm": 9.802, "sag_max_mm": 0.473172, "sag_mean_mm": 0.298643, "sag_first_mm": 0.473172, "sag_last_mm": 0.142867, "span_last_mm": 5.302, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0421822, "ooze_pct_hi": 0.0421822, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.66037, "t_solidify_median_s_hi": 11.4566, "bond_median_ms_lo": 5.84896, "bond_median_ms_hi": 21.249, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.802, "span_max_mm_hi": 9.802, "sag_max_mm_lo": 0.465813, "sag_max_mm_hi": 0.480689, "sag_mean_mm_lo": 0.290194, "sag_mean_mm_hi": 0.304631, "sag_first_mm_lo": 0.465813, "sag_first_mm_hi": 0.480689, "sag_last_mm_lo": 0.130531, "sag_last_mm_hi": 0.145035, "span_last_mm_lo": 5.102, "span_last_mm_hi": 5.302, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 10.0, "objective": 0.473172, "violation": 0.0, "feasible": true}, "files": {"gcode": "e010/e010.gcode", "log": "e010/deposit.log", "json": "e010/e010.deposit.json"}}, {"variant": "e011", "status": "ok", "values": {"fan": 1.0, "speed": 10.0, "temperature": 201.25, "seconds": 125.97, "delivered_mm3": 48.997, "mass_error": 1.31006e-14, "ooze_pct": 0.0425598, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.6926, "energy_error": -8.60742e-10, "bond_median_ms": 9.40631, "spans": 12.0, "span_max_mm": 9.802, "sag_max_mm": 0.430331, "sag_mean_mm": 0.248042, "sag_first_mm": 0.430331, "sag_last_mm": 0.0931389, "span_last_mm": 4.502, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0425598, "ooze_pct_hi": 0.0425598, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.48687, "t_solidify_median_s_hi": 10.1754, "bond_median_ms_lo": 4.53198, "bond_median_ms_hi": 16.3656, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.802, "span_max_mm_hi": 9.802, "sag_max_mm_lo": 0.424145, "sag_max_mm_hi": 0.436576, "sag_mean_mm_lo": 0.243023, "sag_mean_mm_hi": 0.253944, "sag_first_mm_lo": 0.424145, "sag_first_mm_hi": 0.436576, "sag_last_mm_lo": 0.0840953, "sag_last_mm_hi": 0.0943774, "span_last_mm_lo": 4.302, "span_last_mm_hi": 4.502, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 11.0, "objective": 0.430331, "violation": 0.0593688, "feasible": false}, "files": {"gcode": "e011/e011.gcode", "log": "e011/deposit.log", "json": "e011/e011.deposit.json"}}, {"variant": "e012", "status": "ok", "values": {"fan": 1.0, "speed": 10.0, "temperature": 218.75, "seconds": 131.06, "delivered_mm3": 48.8435, "mass_error": -1.66533e-15, "ooze_pct": 0.0416879, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 7.0988, "energy_error": -7.89253e-10, "bond_median_ms": 15.1661, "spans": 12.0, "span_max_mm": 9.802, "sag_max_mm": 0.500245, "sag_mean_mm": 0.325301, "sag_first_mm": 0.500245, "sag_last_mm": 0.169896, "span_last_mm": 5.602, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0416879, "ooze_pct_hi": 0.0416879, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.7319, "t_solidify_median_s_hi": 11.1105, "bond_median_ms_lo": 7.34733, "bond_median_ms_hi": 26.2664, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.802, "span_max_mm_hi": 9.802, "sag_max_mm_lo": 0.493497, "sag_max_mm_hi": 0.506899, "sag_mean_mm_lo": 0.317734, "sag_mean_mm_hi": 0.335955, "sag_first_mm_lo": 0.493497, "sag_first_mm_hi": 0.506824, "sag_last_mm_lo": 0.161457, "sag_last_mm_hi": 0.178709, "span_last_mm_lo": 5.502, "span_last_mm_hi": 5.702, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 12.0, "objective": 0.500245, "violation": 0.0, "feasible": true}, "files": {"gcode": "e012/e012.gcode", "log": "e012/deposit.log", "json": "e012/e012.deposit.json"}}, {"variant": "e013", "status": "ok", "values": {"fan": 0.875, "speed": 10.0, "temperature": 210.0, "seconds": 153.0, "delivered_mm3": 48.9039, "mass_error": 8.88178e-16, "ooze_pct": 0.0421822, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 7.13043, "energy_error": -7.90753e-10, "bond_median_ms": 12.0391, "spans": 12.0, "span_max_mm": 9.802, "sag_max_mm": 0.467946, "sag_mean_mm": 0.293245, "sag_first_mm": 0.467946, "sag_last_mm": 0.131039, "span_last_mm": 5.102, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0421822, "ooze_pct_hi": 0.0421822, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.65007, "t_solidify_median_s_hi": 11.1584, "bond_median_ms_lo": 5.83324, "bond_median_ms_hi": 20.9406, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.802, "span_max_mm_hi": 9.802, "sag_max_mm_lo": 0.461099, "sag_max_mm_hi": 0.474884, "sag_mean_mm_lo": 0.283013, "sag_mean_mm_hi": 0.299631, "sag_first_mm_lo": 0.461099, "sag_first_mm_hi": 0.474884, "sag_last_mm_lo": 0.129215, "sag_last_mm_hi": 0.143292, "span_last_mm_lo": 5.102, "span_last_mm_hi": 5.302, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 13.0, "objective": 0.467946, "violation": 0.0, "feasible": true}, "files": {"gcode": "e013/e013.gcode", "log": "e013/deposit.log", "json": "e013/e013.deposit.json"}}, {"variant": "e014", "status": "ok", "values": {"fan": 1.0, "speed": 13.75, "temperature": 210.0, "seconds": 118.82, "delivered_mm3": 48.8477, "mass_error": 3.55271e-15, "ooze_pct": 0.0518218, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.76097, "energy_error": 1.34667e-11, "bond_median_ms": 12.0579, "spans": 12.0, "span_max_mm": 9.80375, "sag_max_mm": 0.46936, "sag_mean_mm": 0.294848, "sag_first_mm": 0.46936, "sag_last_mm": 0.136608, "span_last_mm": 5.203, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0518218, "ooze_pct_hi": 0.0518218, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.57307, "t_solidify_median_s_hi": 10.1535, "bond_median_ms_lo": 5.85416, "bond_median_ms_hi": 21.5544, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.80375, "span_max_mm_hi": 9.80375, "sag_max_mm_lo": 0.462893, "sag_max_mm_hi": 0.475749, "sag_mean_mm_lo": 0.285647, "sag_mean_mm_hi": 0.301419, "sag_first_mm_lo": 0.462893, "sag_first_mm_hi": 0.475749, "sag_last_mm_lo": 0.129821, "sag_last_mm_hi": 0.143604, "span_last_mm_lo": 5.10125, "span_last_mm_hi": 5.30475, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 14.0, "objective": 0.46936, "violation": 0.0, "feasible": true}, "files": {"gcode": "e014/e014.gcode", "log": "e014/deposit.log", "json": "e014/e014.deposit.json"}}, {"variant": "e015", "status": "ok", "values": {"fan": 1.0, "speed": 10.0, "temperature": 205.625, "seconds": 163.35, "delivered_mm3": 48.9454, "mass_error": 2.02061e-14, "ooze_pct": 0.0423787, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.8086, "energy_error": -8.2599e-10, "bond_median_ms": 10.6365, "spans": 12.0, "span_max_mm": 9.802, "sag_max_mm": 0.446043, "sag_mean_mm": 0.268152, "sag_first_mm": 0.446043, "sag_last_mm": 0.105928, "span_last_mm": 4.702, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0423787, "ooze_pct_hi": 0.0423787, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.5468, "t_solidify_median_s_hi": 10.5556, "bond_median_ms_lo": 5.14765, "bond_median_ms_hi": 18.6002, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.802, "span_max_mm_hi": 9.802, "sag_max_mm_lo": 0.439761, "sag_max_mm_hi": 0.452332, "sag_mean_mm_lo": 0.263396, "sag_mean_mm_hi": 0.273719, "sag_first_mm_lo": 0.439761, "sag_first_mm_hi": 0.452332, "sag_last_mm_lo": 0.104529, "sag_last_mm_hi": 0.116457, "span_last_mm_lo": 4.702, "span_last_mm_hi": 4.902, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 15.0, "objective": 0.446043, "violation": 0.0, "feasible": true}, "files": {"gcode": "e015/e015.gcode", "log": "e015/deposit.log", "json": "e015/e015.deposit.json"}}, {"variant": "e016", "status": "ok", "values": {"fan": 1.0, "speed": 10.0, "temperature": 214.375, "seconds": 164.57, "delivered_mm3": 48.8704, "mass_error": 1.77636e-14, "ooze_pct": 0.0419546, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.99173, "energy_error": -7.8917e-10, "bond_median_ms": 13.4934, "spans": 12.0, "span_max_mm": 9.802, "sag_max_mm": 0.48135, "sag_mean_mm": 0.305789, "sag_first_mm": 0.48135, "sag_last_mm": 0.145823, "span_last_mm": 5.302, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0419546, "ooze_pct_hi": 0.0419546, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.657, "t_solidify_median_s_hi": 10.973, "bond_median_ms_lo": 6.52031, "bond_median_ms_hi": 23.3652, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.802, "span_max_mm_hi": 9.802, "sag_max_mm_lo": 0.474753, "sag_max_mm_hi": 0.487837, "sag_mean_mm_lo": 0.301245, "sag_mean_mm_hi": 0.31222, "sag_first_mm_lo": 0.474753, "sag_first_mm_hi": 0.487837, "sag_last_mm_lo": 0.143909, "sag_last_mm_hi": 0.159172, "span_last_mm_lo": 5.302, "span_last_mm_hi": 5.502, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 16.0, "objective": 0.48135, "violation": 0.0, "feasible": true}, "files": {"gcode": "e016/e016.gcode", "log": "e016/deposit.log", "json": "e016/e016.deposit.json"}}, {"variant": "e017", "status": "ok", "values": {"fan": 0.9375, "speed": 10.0, "temperature": 210.0, "seconds": 152.81, "delivered_mm3": 48.9039, "mass_error": 8.88178e-16, "ooze_pct": 0.0421822, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 7.0231, "energy_error": -8.06615e-10, "bond_median_ms": 11.9686, "spans": 12.0, "span_max_mm": 9.802, "sag_max_mm": 0.465511, "sag_mean_mm": 0.288103, "sag_first_mm": 0.465511, "sag_last_mm": 0.13036, "span_last_mm": 5.102, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0421822, "ooze_pct_hi": 0.0421822, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.61513, "t_solidify_median_s_hi": 11.0162, "bond_median_ms_lo": 5.81657, "bond_median_ms_hi": 20.7966, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.802, "span_max_mm_hi": 9.802, "sag_max_mm_lo": 0.458863, "sag_max_mm_hi": 0.472172, "sag_mean_mm_lo": 0.281253, "sag_mean_mm_hi": 0.296643, "sag_first_mm_lo": 0.458863, "sag_first_mm_hi": 0.472172, "sag_last_mm_lo": 0.128595, "sag_last_mm_hi": 0.137267, "span_last_mm_lo": 5.102, "span_last_mm_hi": 5.202, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 17.0, "objective": 0.465511, "violation": 0.0, "feasible": true}, "files": {"gcode": "e017/e017.gcode", "log": "e017/deposit.log", "json": "e017/e017.deposit.json"}}, {"variant": "e018", "status": "ok", "values": {"fan": 1.0, "speed": 11.875, "temperature": 210.0, "seconds": 126.2, "delivered_mm3": 48.8692, "mass_error": -1.37668e-14, "ooze_pct": 0.047379, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.75023, "energy_error": 3.13184e-10, "bond_median_ms": 11.9846, "spans": 12.0, "span_max_mm": 9.80424, "sag_max_mm": 0.466453, "sag_mean_mm": 0.291857, "sag_first_mm": 0.466453, "sag_last_mm": 0.130642, "span_last_mm": 5.10267, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.047379, "ooze_pct_hi": 0.047379, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.61567, "t_solidify_median_s_hi": 10.5219, "bond_median_ms_lo": 5.79995, "bond_median_ms_hi": 21.1041, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.80424, "span_max_mm_hi": 9.80424, "sag_max_mm_lo": 0.459974, "sag_max_mm_hi": 0.472855, "sag_mean_mm_lo": 0.282475, "sag_mean_mm_hi": 0.298558, "sag_first_mm_lo": 0.459974, "sag_first_mm_hi": 0.472855, "sag_last_mm_lo": 0.128917, "sag_last_mm_hi": 0.142812, "span_last_mm_lo": 5.10267, "span_last_mm_hi": 5.30203, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 18.0, "objective": 0.466453, "violation": 0.0, "feasible": true}, "files": {"gcode": "e018/e018.gcode", "log": "e018/deposit.log", "json": "e018/e018.deposit.json"}}, {"variant": "e019", "status": "ok", "values": {"fan": 1.0, "speed": 10.0, "temperature": 207.812, "seconds": 122.32, "delivered_mm3": 48.9235, "mass_error": 8.43769e-15, "ooze_pct": 0.0422835, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.858, "energy_error": -8.19676e-10, "bond_median_ms": 11.3248, "spans": 12.0, "span_max_mm": 9.802, "sag_max_mm": 0.454472, "sag_mean_mm": 0.276459, "sag_first_mm": 0.454472, "sag_last_mm": 0.117421, "span_last_mm": 4.902, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0422835, "ooze_pct_hi": 0.0422835, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.5999, "t_solidify_median_s_hi": 10.7168, "bond_median_ms_lo": 5.53396, "bond_median_ms_hi": 19.8519, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.802, "span_max_mm_hi": 9.802, "sag_max_mm_lo": 0.448114, "sag_max_mm_hi": 0.460811, "sag_mean_mm_lo": 0.271531, "sag_mean_mm_hi": 0.281816, "sag_first_mm_lo": 0.448114, "sag_first_mm_hi": 0.460811, "sag_last_mm_lo": 0.11587, "sag_last_mm_hi": 0.128671, "span_last_mm_lo": 4.902, "span_last_mm_hi": 5.102, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 19.0, "objective": 0.454472, "violation": 0.0, "feasible": true}, "files": {"gcode": "e019/e019.gcode", "log": "e019/deposit.log", "json": "e019/e019.deposit.json"}}, {"variant": "e020", "status": "ok", "values": {"fan": 1.0, "speed": 10.0, "temperature": 212.188, "seconds": 106.87, "delivered_mm3": 48.8863, "mass_error": 1.15463e-14, "ooze_pct": 0.0420729, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.95333, "energy_error": -8.17505e-10, "bond_median_ms": 12.6238, "spans": 12.0, "span_max_mm": 9.802, "sag_max_mm": 0.472178, "sag_mean_mm": 0.298386, "sag_first_mm": 0.472178, "sag_last_mm": 0.142836, "span_last_mm": 5.302, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0420729, "ooze_pct_hi": 0.0420729, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.62717, "t_solidify_median_s_hi": 10.8598, "bond_median_ms_lo": 6.1403, "bond_median_ms_hi": 22.0022, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.802, "span_max_mm_hi": 9.802, "sag_max_mm_lo": 0.465658, "sag_max_mm_hi": 0.478619, "sag_mean_mm_lo": 0.292238, "sag_mean_mm_hi": 0.303714, "sag_first_mm_lo": 0.465658, "sag_first_mm_hi": 0.478619, "sag_last_mm_lo": 0.130713, "sag_last_mm_hi": 0.144696, "span_last_mm_lo": 5.102, "span_last_mm_hi": 5.302, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 20.0, "objective": 0.472178, "violation": 0.0, "feasible": true}, "files": {"gcode": "e020/e020.gcode", "log": "e020/deposit.log", "json": "e020/e020.deposit.json"}}, {"variant": "e021", "status": "ok", "values": {"fan": 0.875, "speed": 10.0, "temperature": 205.625, "seconds": 62.64, "delivered_mm3": 48.9454, "mass_error": 2.02061e-14, "ooze_pct": 0.0423787, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 7.01313, "energy_error": -8.51186e-10, "bond_median_ms": 10.7183, "spans": 12.0, "span_max_mm": 9.802, "sag_max_mm": 0.450841, "sag_mean_mm": 0.272914, "sag_first_mm": 0.450841, "sag_last_mm": 0.11616, "span_last_mm": 4.902, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0423787, "ooze_pct_hi": 0.0423787, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.58137, "t_solidify_median_s_hi": 10.9928, "bond_median_ms_lo": 5.15722, "bond_median_ms_hi": 18.707, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.802, "span_max_mm_hi": 9.802, "sag_max_mm_lo": 0.444145, "sag_max_mm_hi": 0.457649, "sag_mean_mm_lo": 0.266742, "sag_mean_mm_hi": 0.277699, "sag_first_mm_lo": 0.444145, "sag_first_mm_hi": 0.457649, "sag_last_mm_lo": 0.105562, "sag_last_mm_hi": 0.11781, "span_last_mm_lo": 4.702, "span_last_mm_hi": 4.902, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 21.0, "objective": 0.450841, "violation": 0.0, "feasible": true}, "files": {"gcode": "e021/e021.gcode", "log": "e021/deposit.log", "json": "e021/e021.deposit.json"}}, {"variant": "e022", "status": "ok", "values": {"fan": 1.0, "speed": 13.75, "temperature": 205.625, "seconds": 53.21, "delivered_mm3": 48.8773, "mass_error": -4.10783e-15, "ooze_pct": 0.0521311, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.64757, "energy_error": -3.43204e-13, "bond_median_ms": 10.7691, "spans": 12.0, "span_max_mm": 9.80375, "sag_max_mm": 0.45153, "sag_mean_mm": 0.27433, "sag_first_mm": 0.45153, "sag_last_mm": 0.116713, "span_last_mm": 4.90325, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0521311, "ooze_pct_hi": 0.0521311, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.5362, "t_solidify_median_s_hi": 9.9738, "bond_median_ms_lo": 5.19477, "bond_median_ms_hi": 19.0861, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.80375, "span_max_mm_hi": 9.80375, "sag_max_mm_lo": 0.445238, "sag_max_mm_hi": 0.457833, "sag_mean_mm_lo": 0.268326, "sag_mean_mm_hi": 0.278846, "sag_first_mm_lo": 0.445238, "sag_first_mm_hi": 0.457833, "sag_last_mm_lo": 0.110541, "sag_last_mm_hi": 0.122976, "span_last_mm_lo": 4.8015, "span_last_mm_hi": 5.00225, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 22.0, "objective": 0.45153, "violation": 0.0, "feasible": true}, "files": {"gcode": "e022/e022.gcode", "log": "e022/deposit.log", "json": "e022/e022.deposit.json"}}, {"variant": "e023", "status": "ok", "values": {"fan": 0.9375, "speed": 10.0, "temperature": 205.625, "seconds": 132.25, "delivered_mm3": 48.9454, "mass_error": 2.02061e-14, "ooze_pct": 0.0423787, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.91933, "energy_error": -8.31697e-10, "bond_median_ms": 10.6828, "spans": 12.0, "span_max_mm": 9.802, "sag_max_mm": 0.448382, "sag_mean_mm": 0.269918, "sag_first_mm": 0.448382, "sag_last_mm": 0.11097, "span_last_mm": 4.802, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0423787, "ooze_pct_hi": 0.0423787, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.55827, "t_solidify_median_s_hi": 10.7872, "bond_median_ms_lo": 5.15722, "bond_median_ms_hi": 18.6344, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.802, "span_max_mm_hi": 9.802, "sag_max_mm_lo": 0.441902, "sag_max_mm_hi": 0.454918, "sag_mean_mm_lo": 0.264666, "sag_mean_mm_hi": 0.275663, "sag_first_mm_lo": 0.441902, "sag_first_mm_hi": 0.454918, "sag_last_mm_lo": 0.105033, "sag_last_mm_hi": 0.117115, "span_last_mm_lo": 4.702, "span_last_mm_hi": 4.902, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 23.0, "objective": 0.448382, "violation": 0.0, "feasible": true}, "files": {"gcode": "e023/e023.gcode", "log": "e023/deposit.log", "json": "e023/e023.deposit.json"}}, {"variant": "e024", "status": "ok", "values": {"fan": 1.0, "speed": 11.875, "temperature": 205.625, "seconds": 114.85, "delivered_mm3": 48.9043, "mass_error": 3.55271e-15, "ooze_pct": 0.0476295, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.64167, "energy_error": 3.23155e-10, "bond_median_ms": 10.5912, "spans": 12.0, "span_max_mm": 9.80424, "sag_max_mm": 0.448982, "sag_mean_mm": 0.271681, "sag_first_mm": 0.448982, "sag_last_mm": 0.115701, "span_last_mm": 4.90331, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0476295, "ooze_pct_hi": 0.0476295, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.53823, "t_solidify_median_s_hi": 10.3083, "bond_median_ms_lo": 5.09009, "bond_median_ms_hi": 18.5984, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.80424, "span_max_mm_hi": 9.80424, "sag_max_mm_lo": 0.442685, "sag_max_mm_hi": 0.455272, "sag_mean_mm_lo": 0.266127, "sag_mean_mm_hi": 0.276576, "sag_first_mm_lo": 0.442685, "sag_first_mm_hi": 0.455272, "sag_last_mm_lo": 0.105249, "sag_last_mm_hi": 0.117231, "span_last_mm_lo": 4.70157, "span_last_mm_hi": 4.90331, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 24.0, "objective": 0.448982, "violation": 0.0, "feasible": true}, "files": {"gcode": "e024/e024.gcode", "log": "e024/deposit.log", "json": "e024/e024.deposit.json"}}, {"variant": "e025", "status": "ok", "values": {"fan": 1.0, "speed": 10.0, "temperature": 203.438, "seconds": 138.93, "delivered_mm3": 48.9698, "mass_error": -1.11022e-14, "ooze_pct": 0.0424699, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.74303, "energy_error": -8.48802e-10, "bond_median_ms": 10.0491, "spans": 12.0, "span_max_mm": 9.802, "sag_max_mm": 0.437904, "sag_mean_mm": 0.256818, "sag_first_mm": 0.437904, "sag_last_mm": 0.0993981, "span_last_mm": 4.602, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0424699, "ooze_pct_hi": 0.0424699, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.5206, "t_solidify_median_s_hi": 10.374, "bond_median_ms_lo": 4.81429, "bond_median_ms_hi": 17.4276, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.802, "span_max_mm_hi": 9.802, "sag_max_mm_lo": 0.431698, "sag_max_mm_hi": 0.444143, "sag_mean_mm_lo": 0.250834, "sag_mean_mm_hi": 0.26512, "sag_first_mm_lo": 0.431698, "sag_first_mm_hi": 0.444143, "sag_last_mm_lo": 0.093948, "sag_last_mm_hi": 0.105036, "span_last_mm_lo": 4.502, "span_last_mm_hi": 4.702, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 25.0, "objective": 0.437904, "violation": 0.0, "feasible": true}, "files": {"gcode": "e025/e025.gcode", "log": "e025/deposit.log", "json": "e025/e025.deposit.json"}}, {"variant": "e026", "status": "ok", "values": {"fan": 0.96875, "speed": 10.0, "temperature": 205.625, "seconds": 136.2, "delivered_mm3": 48.9454, "mass_error": 2.02061e-14, "ooze_pct": 0.0423787, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.8572, "energy_error": -8.38552e-10, "bond_median_ms": 10.6626, "spans": 12.0, "span_max_mm": 9.802, "sag_max_mm": 0.447207, "sag_mean_mm": 0.269218, "sag_first_mm": 0.447207, "sag_last_mm": 0.110682, "span_last_mm": 4.802, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0423787, "ooze_pct_hi": 0.0423787, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.55387, "t_solidify_median_s_hi": 10.6736, "bond_median_ms_lo": 5.15403, "bond_median_ms_hi": 18.6172, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.802, "span_max_mm_hi": 9.802, "sag_max_mm_lo": 0.440827, "sag_max_mm_hi": 0.453618, "sag_mean_mm_lo": 0.264029, "sag_mean_mm_hi": 0.274489, "sag_first_mm_lo": 0.440827, "sag_first_mm_hi": 0.453618, "sag_last_mm_lo": 0.10478, "sag_last_mm_hi": 0.116784, "span_last_mm_lo": 4.702, "span_last_mm_hi": 4.902, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 26.0, "objective": 0.447207, "violation": 0.0, "feasible": true}, "files": {"gcode": "e026/e026.gcode", "log": "e026/deposit.log", "json": "e026/e026.deposit.json"}}, {"variant": "e027", "status": "ok", "values": {"fan": 1.0, "speed": 10.9375, "temperature": 205.625, "seconds": 124.37, "delivered_mm3": 48.9198, "mass_error": -5.10703e-15, "ooze_pct": 0.0447235, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.69497, "energy_error": -8.01308e-10, "bond_median_ms": 10.6579, "spans": 12.0, "span_max_mm": 9.80283, "sag_max_mm": 0.447612, "sag_mean_mm": 0.269613, "sag_first_mm": 0.447612, "sag_last_mm": 0.110824, "span_last_mm": 4.80192, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0447235, "ooze_pct_hi": 0.0447235, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.53165, "t_solidify_median_s_hi": 10.4664, "bond_median_ms_lo": 5.14853, "bond_median_ms_hi": 18.6929, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.80283, "span_max_mm_hi": 9.80283, "sag_max_mm_lo": 0.441322, "sag_max_mm_hi": 0.4539, "sag_mean_mm_lo": 0.26447, "sag_mean_mm_hi": 0.275217, "sag_first_mm_lo": 0.441322, "sag_first_mm_hi": 0.4539, "sag_last_mm_lo": 0.105005, "sag_last_mm_hi": 0.116833, "span_last_mm_lo": 4.70352, "span_last_mm_hi": 4.90032, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 27.0, "objective": 0.447612, "violation": 0.0, "feasible": true}, "files": {"gcode": "e027/e027.gcode", "log": "e027/deposit.log", "json": "e027/e027.deposit.json"}}, {"variant": "e028", "status": "ok", "values": {"fan": 1.0, "speed": 10.0, "temperature": 204.531, "seconds": 139.81, "delivered_mm3": 48.9573, "mass_error": -1.77636e-15, "ooze_pct": 0.0424246, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.7678, "energy_error": -8.19308e-10, "bond_median_ms": 10.2614, "spans": 12.0, "span_max_mm": 9.802, "sag_max_mm": 0.441931, "sag_mean_mm": 0.26427, "sag_first_mm": 0.441931, "sag_last_mm": 0.104791, "span_last_mm": 4.702, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0424246, "ooze_pct_hi": 0.0424246, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.5223, "t_solidify_median_s_hi": 10.4525, "bond_median_ms_lo": 4.95346, "bond_median_ms_hi": 17.9774, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.802, "span_max_mm_hi": 9.802, "sag_max_mm_lo": 0.435687, "sag_max_mm_hi": 0.448196, "sag_mean_mm_lo": 0.255969, "sag_mean_mm_hi": 0.269385, "sag_first_mm_lo": 0.435687, "sag_first_mm_hi": 0.448196, "sag_last_mm_lo": 0.099155, "sag_last_mm_hi": 0.110659, "span_last_mm_lo": 4.602, "span_last_mm_hi": 4.802, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 28.0, "objective": 0.441931, "violation": 0.0, "feasible": true}, "files": {"gcode": "e028/e028.gcode", "log": "e028/deposit.log", "json": "e028/e028.deposit.json"}}, {"variant": "e029", "status": "ok", "values": {"fan": 1.0, "speed": 10.0, "temperature": 206.719, "seconds": 79.3, "delivered_mm3": 48.9342, "mass_error": 8.21565e-15, "ooze_pct": 0.0423318, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.80537, "energy_error": -8.11661e-10, "bond_median_ms": 10.8857, "spans": 12.0, "span_max_mm": 9.802, "sag_max_mm": 0.450224, "sag_mean_mm": 0.272449, "sag_first_mm": 0.450224, "sag_last_mm": 0.116176, "span_last_mm": 4.902, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0423318, "ooze_pct_hi": 0.0423318, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.54713, "t_solidify_median_s_hi": 10.5847, "bond_median_ms_lo": 5.25464, "bond_median_ms_hi": 18.9653, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.802, "span_max_mm_hi": 9.802, "sag_max_mm_lo": 0.443904, "sag_max_mm_hi": 0.456538, "sag_mean_mm_lo": 0.266883, "sag_mean_mm_hi": 0.277348, "sag_first_mm_lo": 0.443904, "sag_first_mm_hi": 0.456538, "sag_last_mm_lo": 0.105656, "sag_last_mm_hi": 0.117709, "span_last_mm_lo": 4.702, "span_last_mm_hi": 4.902, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 29.0, "objective": 0.450224, "violation": 0.0, "feasible": true}, "files": {"gcode": "e029/e029.gcode", "log": "e029/deposit.log", "json": "e029/e029.deposit.json"}}, {"variant": "e030", "status": "ok", "values": {"fan": 0.9375, "speed": 10.0, "temperature": 203.438, "seconds": 66.6, "delivered_mm3": 48.9698, "mass_error": -1.11022e-14, "ooze_pct": 0.0424699, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.83523, "energy_error": -8.31661e-10, "bond_median_ms": 10.0643, "spans": 12.0, "span_max_mm": 9.802, "sag_max_mm": 0.440255, "sag_mean_mm": 0.262569, "sag_first_mm": 0.440255, "sag_last_mm": 0.104209, "span_last_mm": 4.702, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0424699, "ooze_pct_hi": 0.0424699, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.53593, "t_solidify_median_s_hi": 10.6803, "bond_median_ms_lo": 4.82893, "bond_median_ms_hi": 17.4653, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.802, "span_max_mm_hi": 9.802, "sag_max_mm_lo": 0.433848, "sag_max_mm_hi": 0.446743, "sag_mean_mm_lo": 0.253172, "sag_mean_mm_hi": 0.267397, "sag_first_mm_lo": 0.433848, "sag_first_mm_hi": 0.446743, "sag_last_mm_lo": 0.0944102, "sag_last_mm_hi": 0.105641, "span_last_mm_lo": 4.502, "span_last_mm_hi": 4.702, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 30.0, "objective": 0.440255, "violation": 0.0, "feasible": true}, "files": {"gcode": "e030/e030.gcode", "log": "e030/deposit.log", "json": "e030/e030.deposit.json"}}, {"variant": "e031", "status": "ok", "values": {"fan": 1.0, "speed": 11.875, "temperature": 203.438, "seconds": 60.04, "delivered_mm3": 48.9249, "mass_error": 8.21565e-15, "ooze_pct": 0.0477426, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.5918, "energy_error": 3.12889e-10, "bond_median_ms": 10.0478, "spans": 12.0, "span_max_mm": 9.80424, "sag_max_mm": 0.440648, "sag_mean_mm": 0.263515, "sag_first_mm": 0.440648, "sag_last_mm": 0.104386, "span_last_mm": 4.70157, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0477426, "ooze_pct_hi": 0.0477426, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.51555, "t_solidify_median_s_hi": 10.25, "bond_median_ms_lo": 4.79934, "bond_median_ms_hi": 17.5965, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.80424, "span_max_mm_hi": 9.80424, "sag_max_mm_lo": 0.434433, "sag_max_mm_hi": 0.446885, "sag_mean_mm_lo": 0.254902, "sag_mean_mm_hi": 0.268245, "sag_first_mm_lo": 0.434433, "sag_first_mm_hi": 0.446885, "sag_last_mm_lo": 0.0946291, "sag_last_mm_hi": 0.105771, "span_last_mm_lo": 4.50221, "span_last_mm_hi": 4.70157, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 31.0, "objective": 0.440648, "violation": 0.0, "feasible": true}, "files": {"gcode": "e031/e031.gcode", "log": "e031/deposit.log", "json": "e031/e031.deposit.json"}}, {"variant": "e032", "status": "ok", "values": {"fan": 0.96875, "speed": 10.0, "temperature": 203.438, "seconds": 84.33, "delivered_mm3": 48.9698, "mass_error": -1.11022e-14, "ooze_pct": 0.0424699, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.7812, "energy_error": -8.48934e-10, "bond_median_ms": 10.0643, "spans": 12.0, "span_max_mm": 9.802, "sag_max_mm": 0.439074, "sag_mean_mm": 0.260052, "sag_first_mm": 0.439074, "sag_last_mm": 0.103934, "span_last_mm": 4.702, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0424699, "ooze_pct_hi": 0.0424699, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.5219, "t_solidify_median_s_hi": 10.5526, "bond_median_ms_lo": 4.82182, "bond_median_ms_hi": 17.456, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.802, "span_max_mm_hi": 9.802, "sag_max_mm_lo": 0.432769, "sag_max_mm_hi": 0.445436, "sag_mean_mm_lo": 0.251449, "sag_mean_mm_hi": 0.265881, "sag_first_mm_lo": 0.432769, "sag_first_mm_hi": 0.445436, "sag_last_mm_lo": 0.0941783, "sag_last_mm_hi": 0.105337, "span_last_mm_lo": 4.502, "span_last_mm_hi": 4.702, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 32.0, "objective": 0.439074, "violation": 0.0, "feasible": true}, "files": {"gcode": "e032/e032.gcode", "log": "e032/deposit.log", "json": "e032/e032.deposit.json"}}, {"variant": "e033", "status": "ok", "values": {"fan": 1.0, "speed": 10.9375, "temperature": 203.438, "seconds": 79.71, "delivered_mm3": 48.9422, "mass_error": -6.77236e-15, "ooze_pct": 0.0448247, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.64932, "energy_error": -7.96087e-10, "bond_median_ms": 9.98211, "spans": 12.0, "span_max_mm": 9.80283, "sag_max_mm": 0.439372, "sag_mean_mm": 0.261887, "sag_first_mm": 0.439372, "sag_last_mm": 0.104137, "span_last_mm": 4.70352, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0448247, "ooze_pct_hi": 0.0448247, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.51693, "t_solidify_median_s_hi": 10.3663, "bond_median_ms_lo": 4.83714, "bond_median_ms_hi": 17.5311, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.80283, "span_max_mm_hi": 9.80283, "sag_max_mm_lo": 0.433161, "sag_max_mm_hi": 0.445608, "sag_mean_mm_lo": 0.252754, "sag_mean_mm_hi": 0.266945, "sag_first_mm_lo": 0.433161, "sag_first_mm_hi": 0.445608, "sag_last_mm_lo": 0.0943337, "sag_last_mm_hi": 0.105519, "span_last_mm_lo": 4.50235, "span_last_mm_hi": 4.70352, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 33.0, "objective": 0.439372, "violation": 0.00178938, "feasible": false}, "files": {"gcode": "e033/e033.gcode", "log": "e033/deposit.log", "json": "e033/e033.deposit.json"}}, {"variant": "e034", "status": "ok", "values": {"fan": 1.0, "speed": 10.0, "temperature": 202.344, "seconds": 90.53, "delivered_mm3": 48.983, "mass_error": -1.37668e-14, "ooze_pct": 0.0425148, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "t_solidify_median_s": 6.7242, "energy_error": -8.19843e-10, "bond_median_ms": 9.66178, "spans": 12.0, "span_max_mm": 9.802, "sag_max_mm": 0.433943, "sag_mean_mm": 0.252755, "sag_first_mm": 0.433943, "sag_last_mm": 0.0941696, "span_last_mm": 4.502, "on_floor": 8.0, "band_runs": "2/2", "ooze_pct_lo": 0.0425148, "ooze_pct_hi": 0.0425148, "threads_lo": 0.0, "threads_hi": 0.0, "threads_bridged_lo": 0.0, "threads_bridged_hi": 0.0, "threads_broke_lo": 0.0, "threads_broke_hi": 0.0, "t_solidify_median_s_lo": 4.49144, "t_solidify_median_s_hi": 10.2724, "bond_median_ms_lo": 4.66993, "bond_median_ms_hi": 16.9271, "spans_lo": 12.0, "spans_hi": 12.0, "span_max_mm_lo": 9.802, "span_max_mm_hi": 9.802, "sag_max_mm_lo": 0.427779, "sag_max_mm_hi": 0.440157, "sag_mean_mm_lo": 0.246887, "sag_mean_mm_hi": 0.259648, "sag_first_mm_lo": 0.427779, "sag_first_mm_hi": 0.440157, "sag_last_mm_lo": 0.0889432, "sag_last_mm_hi": 0.103896, "span_last_mm_lo": 4.402, "span_last_mm_hi": 4.702, "on_floor_lo": 8.0, "on_floor_hi": 8.0, "order": 34.0, "objective": 0.433943, "violation": 0.0338223, "feasible": false}, "files": {"gcode": "e034/e034.gcode", "log": "e034/deposit.log", "json": "e034/e034.deposit.json"}}], "bands": null, "search": {"metric": "sag_max_mm", "sense": "min", "robust": false, "constraints": ["bond_median_ms>=10"], "best": {"variant": "e025", "params": {"fan": 1.0, "speed": 10.0, "temperature": 203.4375}, "objective": 0.4379038895117425, "feasible": true, "violation": 0.0, "found_at": 25}, "neighbours": [{"variant": "e032", "params": {"fan": 0.96875, "speed": 10.0, "temperature": 203.4375}, "objective": 0.4390743321366372, "feasible": true}, {"variant": "e033", "params": {"fan": 1.0, "speed": 10.9375, "temperature": 203.4375}, "objective": 0.43937216292071496, "feasible": false}, {"variant": "e034", "params": {"fan": 1.0, "speed": 10.0, "temperature": 202.34375}, "objective": 0.43394297093795575, "feasible": false}, {"variant": "e028", "params": {"fan": 1.0, "speed": 10.0, "temperature": 204.53125}, "objective": 0.4419313415761396, "feasible": true}], "at_bound": {"fan": "hi", "speed": "lo"}, "beaten_under": [], "scenarios": ["cooling-hi", "cooling-lo"], "stop": "converged", "step": {"initial": 0.25, "final": 0.03125, "tol": 0.03125}, "points_run": 35, "deposit_runs": 105, "claim": "a local minimum of sag_max_mm to a step of 0.03125 of each range: every neighbour that far along each axis was run and was no better. It sits at the end of the range on fan (hi), speed (lo): the range, not the metric, stopped it there. Not a global optimum, and no better than the metric itself: every number is deposit's (D60-D89), on an uncalibrated cooling history."}, "default_y": "sag_max_mm"}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const $ = (id) => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const isSearch = D.kind === "search";
+const css = (name) => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(name).trim();
+
+const ok = D.rows.filter((r) => r.status === "ok");
+const byVid = Object.fromEntries(D.rows.map((r) => [r.variant, r]));
+const val = (r, k) => (k === "__order" ? r.values.order : r.values[k]);
+const num = (v) => typeof v === "number" && isFinite(v);
+function fmt(v) {
+  if (v === null || v === undefined) return "-";
+  if (typeof v === "boolean") return v ? "yes" : "no";
+  if (typeof v !== "number") return String(v);
+  if (v === 0) return "0";
+  const a = Math.abs(v);
+  if (a >= 1e4 || a < 1e-3) return v.toExponential(2);
+  return String(Number(v.toPrecision(4)));
+}
+const unit = (k) => (D.units[k] ? ` [${D.units[k]}]` : "");
+const label = (k) => (k === "__order" ? "point order" : k + unit(k));
+
+// -- state --------------------------------------------------------------------------
+const params = D.params.filter((p) => new Set(ok.map((r) => r.values[p])).size > 1 || D.params.length === 1);
+const xChoices = [...params, ...(isSearch ? ["__order"] : []), ...D.metrics];
+const S = {
+  x: isSearch ? "__order" : params[0] || D.metrics[0],
+  y: D.default_y || D.metrics[0],
+  colour: null,
+  filters: {},
+  bands: true,
+  selected: isSearch && D.search.best ? D.search.best.variant : null,
+  sort: { key: null, dir: 1 },
+};
+function resetColour() {
+  const others = params.filter((p) => p !== S.x);
+  if (!others.includes(S.colour)) S.colour = isSearch ? null : others[0] || null;
+  for (const p of params) {
+    const vals = [...new Set(ok.map((r) => r.values[p]))].sort((a, b) => a - b);
+    if (p === S.x || p === S.colour || isSearch) delete S.filters[p];
+    else if (!(p in S.filters)) S.filters[p] = vals[0];
+  }
+}
+
+// -- header -------------------------------------------------------------------------
+function header() {
+  $("title").textContent = `${D.pattern}: ${D.kind === "search" ? "parameter search" : "sweep"} results`;
+  const bits = [`${D.rows.length} runs`, `material ${D.options.material}`, `machine ${D.options.machine}`];
+  if (params.length) bits.splice(1, 0, `over ${params.join(", ")}`);
+  const fx = Object.entries(D.fixed || {});
+  if (fx.length) bits.push("fixed " + fx.map(([k, v]) => `${k}=${fmt(v)}`).join(", "));
+  if (D.bands) bits.push(`${D.bands.scenarios.length} band scenarios per run`);
+  $("subtitle").textContent = bits.join(" · ");
+  const hero = $("hero");
+  if (isSearch && D.search.best) {
+    const s = D.search, start = byVid["e000"];
+    const tiles = [
+      [`${s.metric} at the start`, start ? fmt(start.values[s.metric]) : "-"],
+      [`best ${s.metric}`, fmt(s.best.objective)],
+      ["best at", Object.entries(s.best.params).map(([k, v]) => `${k}=${fmt(v)}`).join(", ")],
+      ["points run", `${s.points_run} (stopped: ${s.stop})`],
+    ];
+    for (const [l, v] of tiles) {
+      const d = document.createElement("div"); d.className = "stat";
+      const a = document.createElement("div"); a.className = "label"; a.textContent = l;
+      const b = document.createElement("div"); b.className = "value"; b.textContent = v;
+      d.append(a, b); hero.append(d);
+    }
+  }
+  const claims = [];
+  if (isSearch && D.search.claim) claims.push(D.search.claim);
+  if (D.bands && D.bands.claim) claims.push("Bands: " + D.bands.claim);
+  claims.push("Every number on this page is read from results.csv and the sweep's own JSON; " +
+    "none is computed here. They are deposit's readings of the model, not of a print.");
+  $("claim").textContent = claims.join(" ");
+}
+
+// -- controls -----------------------------------------------------------------------
+function select(name, options, value, onChange, labels) {
+  const l = document.createElement("label");
+  l.append(document.createTextNode(name));
+  const s = document.createElement("select");
+  for (const o of options) {
+    const e = document.createElement("option");
+    e.value = String(o); e.textContent = labels ? labels(o) : String(o);
+    if (String(o) === String(value)) e.selected = true;
+    s.append(e);
+  }
+  s.addEventListener("change", () => onChange(s.value));
+  l.append(s);
+  return l;
+}
+function controls() {
+  const c = $("controls"); c.replaceChildren();
+  c.append(select("Metric (y)", D.metrics, S.y, (v) => { S.y = v; draw(); table(); }, label));
+  c.append(select("Against (x)", xChoices, S.x, (v) => { S.x = v; resetColour(); controls(); draw(); }, label));
+  if (!isSearch) {
+    const others = params.filter((p) => p !== S.x);
+    if (others.length) {
+      c.append(select("One line per", ["", ...others], S.colour || "", (v) => {
+        S.colour = v || null; resetColour(); controls(); draw();
+      }, (o) => (o ? o : "(none)")));
+    }
+    for (const p of Object.keys(S.filters)) {
+      const vals = [...new Set(ok.map((r) => r.values[p]))].sort((a, b) => a - b);
+      c.append(select(`${p} =`, vals, S.filters[p], (v) => { S.filters[p] = Number(v); draw(); table(); }, fmt));
+    }
+  }
+  if (D.bands || ok.some((r) => Object.keys(r.values).some((k) => k.endsWith("_lo")))) {
+    const l = document.createElement("label"); l.className = "check";
+    const b = document.createElement("input"); b.type = "checkbox"; b.checked = S.bands;
+    b.addEventListener("change", () => { S.bands = b.checked; draw(); });
+    l.append(b, document.createTextNode("show bands"));
+    c.append(l);
+  }
+}
+
+// -- colour -------------------------------------------------------------------------
+function seriesColours(values) {
+  // Colour follows the value, from the full set of values, never the filtered subset.
+  const cat = [css("--s1"), css("--s2"), css("--s3")];
+  if (values.length <= 3) return new Map(values.map((v, i) => [v, cat[i]]));
+  const ramp = css("--ramp").split(",").map((s) => s.trim());
+  return new Map(values.map((v, i) => [v, ramp[Math.round((i * (ramp.length - 1)) / (values.length - 1))]]));
+}
+
+// -- scales -------------------------------------------------------------------------
+function niceTicks(lo, hi, n = 5) {
+  if (!(hi > lo)) { const d = Math.abs(lo) * 0.1 || 1; lo -= d; hi += d; }
+  const span = hi - lo, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => span / s <= n) || 10 * mag;
+  const t0 = Math.floor(lo / step) * step, ticks = [];
+  for (let t = t0; t <= hi + step * 1e-9; t += step) ticks.push(Number(t.toPrecision(12)));
+  if (ticks[ticks.length - 1] < hi) ticks.push(ticks[ticks.length - 1] + step);
+  return ticks;
+}
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.append(e);
+  return e;
+}
+
+// -- chart --------------------------------------------------------------------------
+let points = [];
+function visibleRows() {
+  return ok.filter((r) => Object.entries(S.filters).every(([p, v]) => r.values[p] === v));
+}
+function draw() {
+  const svg = $("chart"); const desc = $("chart-desc");
+  svg.querySelectorAll(":scope > :not(desc)").forEach((n) => n.remove());
+  const W = Math.max(360, $("chart-card").clientWidth - 32), H = Math.round(Math.min(460, W * 0.6));
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const m = { l: 64, r: 96, t: 12, b: 48 };
+  const rows = visibleRows().filter((r) => num(val(r, S.x)) && num(r.values[S.y]));
+  const lo = (r) => (S.bands && num(r.values[S.y + "_lo"]) ? r.values[S.y + "_lo"] : r.values[S.y]);
+  const hi = (r) => (S.bands && num(r.values[S.y + "_hi"]) ? r.values[S.y + "_hi"] : r.values[S.y]);
+  const legend = $("legend"); legend.replaceChildren();
+  if (!rows.length) {
+    el("text", { x: W / 2, y: H / 2, "text-anchor": "middle", class: "axis-title" }, svg).textContent =
+      `no run reports ${S.y} against ${label(S.x)}`;
+    desc.textContent = "No data for this choice."; points = []; bandNote(); return;
+  }
+  const xs = rows.map((r) => val(r, S.x));
+  const xt = niceTicks(Math.min(...xs), Math.max(...xs));
+  const yt = niceTicks(Math.min(...rows.map(lo)), Math.max(...rows.map(hi)));
+  const X = (v) => m.l + ((v - xt[0]) / (xt[xt.length - 1] - xt[0])) * (W - m.l - m.r);
+  const Y = (v) => H - m.b - ((v - yt[0]) / (yt[yt.length - 1] - yt[0])) * (H - m.t - m.b);
+  const g = el("g", {}, svg);
+  for (const t of yt) {
+    el("line", { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), stroke: css("--grid"), "stroke-width": 1 }, g);
+    el("text", { x: m.l - 8, y: Y(t) + 4, "text-anchor": "end", class: "tick" }, g).textContent = fmt(t);
+  }
+  el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: css("--axis"), "stroke-width": 1 }, g);
+  for (const t of xt) {
+    el("text", { x: X(t), y: H - m.b + 18, "text-anchor": "middle", class: "tick" }, g).textContent = fmt(t);
+  }
+  el("text", { x: (m.l + W - m.r) / 2, y: H - 8, "text-anchor": "middle", class: "axis-title" }, g).textContent = label(S.x);
+  el("text", { x: 14, y: (m.t + H - m.b) / 2, "text-anchor": "middle", class: "axis-title",
+    transform: `rotate(-90 14 ${(m.t + H - m.b) / 2})` }, g).textContent = label(S.y);
+
+  // Series: one per value of the colour-by parameter (explore); one for a search.
+  const colourBy = isSearch ? null : S.colour;
+  const allVals = colourBy ? [...new Set(ok.map((r) => r.values[colourBy]))].sort((a, b) => a - b) : [null];
+  const colours = colourBy ? seriesColours(allVals) : new Map([[null, css("--s1")]]);
+  const groups = new Map();
+  for (const r of rows) {
+    const k = colourBy ? r.values[colourBy] : null;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(r);
+  }
+  const lines = !isSearch && params.includes(S.x);
+  const surface = css("--surface");
+  points = [];
+  const ends = [];
+  let gi = 0;
+  for (const [k, rs] of groups) {
+    const col = colours.get(k);
+    rs.sort((a, b) => val(a, S.x) - val(b, S.x));
+    // Bands of different series at one x sit side by side, not on top of each other.
+    const dodge = groups.size > 1 && groups.size <= 6 ? (gi - (groups.size - 1) / 2) * 7 : 0;
+    gi += 1;
+    if (S.bands) {
+      for (const r of rs) {
+        if (hi(r) > lo(r)) {
+          const bx = X(val(r, S.x)) + dodge;
+          el("line", { x1: bx, x2: bx, y1: Y(lo(r)), y2: Y(hi(r)), stroke: col,
+            "stroke-width": 6, "stroke-linecap": "round", opacity: 0.22 }, g);
+        }
+      }
+    }
+    if (lines && rs.length > 1) {
+      el("path", { d: rs.map((r, i) => `${i ? "L" : "M"}${X(val(r, S.x))},${Y(r.values[S.y])}`).join(""),
+        fill: "none", stroke: col, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, g);
+      const last = rs[rs.length - 1];
+      ends.push({ y: Y(last.values[S.y]), x: X(val(last, S.x)), text: `${colourBy}=${fmt(k)}` });
+    }
+    for (const r of rs) {
+      const px = X(val(r, S.x)), py = Y(r.values[S.y]);
+      const infeasible = isSearch && r.values.feasible === false;
+      el("circle", { cx: px, cy: py, r: 4.5, fill: infeasible ? surface : col, stroke: infeasible ? col : surface,
+        "stroke-width": 2 }, g);
+      points.push({ r, px, py, col });
+    }
+  }
+  // Direct end labels for up to three series, only where they do not collide.
+  if (ends.length && ends.length <= 3) {
+    ends.sort((a, b) => a.y - b.y);
+    const clear = ends.every((e, i) => i === 0 || e.y - ends[i - 1].y >= 14);
+    if (clear) for (const e of ends) el("text", { x: e.x + 10, y: e.y + 4, class: "direct" }, g).textContent = e.text;
+  }
+  if (isSearch && S.x === "__order" && S.y === D.search.metric) {
+    // The best so far, point by point: the search's convergence.
+    const sign = D.search.sense === "max" ? -1 : 1;
+    const seq = [...rows].sort((a, b) => a.values.order - b.values.order);
+    let bestv = null, d = "";
+    for (const r of seq) {
+      if (r.values.feasible === false) continue;
+      const v = r.values[S.y];
+      const nb = bestv === null || sign * v < sign * bestv ? v : bestv;
+      d += bestv === null ? `M${X(r.values.order)},${Y(nb)}` : `H${X(r.values.order)}V${Y(nb)}`;
+      bestv = nb;
+    }
+    if (d) {
+      d += `H${X(seq[seq.length - 1].values.order)}`;
+      el("path", { d, fill: "none", stroke: css("--ink-3"), "stroke-width": 1.5 }, g);
+    }
+  }
+  if (isSearch && D.search.best) {
+    const b = points.find((p) => p.r.variant === D.search.best.variant);
+    if (b) {
+      el("circle", { cx: b.px, cy: b.py, r: 9, fill: "none", stroke: css("--ink"), "stroke-width": 1.5 }, g);
+      el("text", { x: b.px + 13, y: b.py - 8, class: "direct" }, g).textContent = "best";
+    }
+  }
+  const sel = points.find((p) => p.r.variant === S.selected);
+  if (sel) el("circle", { cx: sel.px, cy: sel.py, r: 7, fill: "none", stroke: css("--s1"), "stroke-width": 2 }, g);
+
+  // Legend: always for two or more series; a search names its marks.
+  if (colourBy && groups.size >= 1 && allVals.length >= 2) {
+    for (const v of allVals) {
+      const s = document.createElement("span");
+      const k = document.createElement("i"); k.className = lines ? "key" : "dotkey";
+      k.style.background = colours.get(v);
+      s.append(k, document.createTextNode(`${colourBy} = ${fmt(v)}${unit(colourBy)}`));
+      legend.append(s);
+    }
+  } else if (isSearch) {
+    const items = [["dotkey", css("--s1"), "a point run"], ["dotkey hollow", "", "breaks a constraint"],
+      ["dotkey hollow", "", "best (ringed)"]];
+    if (S.x === "__order" && S.y === D.search.metric) items.push(["key", css("--ink-3"), "best so far"]);
+    for (const [cls, colr, t] of items) {
+      if (t === "breaks a constraint" && !ok.some((r) => r.values.feasible === false)) continue;
+      const s = document.createElement("span"); const k = document.createElement("i");
+      k.className = cls; if (colr) k.style.background = colr;
+      if (t.startsWith("best")) k.style.borderColor = css("--ink");
+      s.append(k, document.createTextNode(t)); legend.append(s);
+    }
+  }
+  if (S.bands && rows.some((r) => hi(r) > lo(r))) {
+    const s = document.createElement("span"); const k = document.createElement("i");
+    k.className = "key"; k.style.height = "6px"; k.style.width = "6px"; k.style.background = css("--ink-3");
+    k.style.opacity = "0.4";
+    s.append(k, document.createTextNode("band: lowest to highest over the scenarios")); legend.append(s);
+  }
+  desc.textContent = `${label(S.y)} against ${label(S.x)}, ${rows.length} runs` +
+    (colourBy ? `, one line per ${colourBy}` : "") + ". The table below lists every value.";
+  bandNote();
+}
+
+// -- hover and selection ------------------------------------------------------------
+function nearest(ev) {
+  const svg = $("chart"); const pt = svg.createSVGPoint();
+  pt.x = ev.clientX; pt.y = ev.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  let best = null, d2 = 24 * 24;
+  for (const q of points) {
+    const d = (q.px - p.x) ** 2 + (q.py - p.y) ** 2;
+    if (d < d2) { d2 = d; best = q; }
+  }
+  return best;
+}
+function showTip(q, ev) {
+  const tip = $("tip");
+  if (!q) { tip.style.display = "none"; return; }
+  tip.replaceChildren();
+  const r = q.r, y = r.values[S.y];
+  const b = document.createElement("b"); b.textContent = `${fmt(y)}${unit(S.y)}`;
+  tip.append(b);
+  const lo = r.values[S.y + "_lo"], hi = r.values[S.y + "_hi"];
+  if (num(lo) && num(hi) && hi > lo) {
+    const s = document.createElement("div"); s.className = "muted"; s.textContent = `band ${fmt(lo)} to ${fmt(hi)}`;
+    tip.append(s);
+  }
+  const n = document.createElement("div"); n.className = "muted"; n.textContent = `${S.y}, ${r.variant}`;
+  tip.append(n);
+  for (const p of params) {
+    const row = document.createElement("div"); row.className = "row";
+    const a = document.createElement("span"); a.textContent = p;
+    const c = document.createElement("span"); c.textContent = fmt(r.values[p]) + unit(p);
+    row.append(a, c); tip.append(row);
+  }
+  const card = $("chart-card").getBoundingClientRect();
+  tip.style.display = "block";
+  let left = ev.clientX - card.left + 14, top = ev.clientY - card.top + 14;
+  if (left + tip.offsetWidth > card.width) left = ev.clientX - card.left - tip.offsetWidth - 14;
+  tip.style.left = left + "px"; tip.style.top = top + "px";
+}
+function select_(vid) { S.selected = vid; draw(); table(); detail(); }
+
+// -- bands note ---------------------------------------------------------------------
+function bandNote() {
+  const n = $("bandnote"); n.replaceChildren();
+  if (isSearch && D.search.beaten_under) {
+    const p = document.createElement("p");
+    p.textContent = D.search.beaten_under.length
+      ? `Bands: the best loses to ${D.search.beaten_under.length} other point(s) in some scenario:`
+      : `Bands: the best stays best among the points run in all ${D.search.scenarios.length} scenarios.`;
+    n.append(p);
+    if (D.search.beaten_under.length) {
+      const ul = document.createElement("ul");
+      for (const x of D.search.beaten_under.slice(0, 6)) {
+        const li = document.createElement("li"); li.textContent = `${x.variant} under ${x.scenarios.join(", ")}`;
+        ul.append(li);
+      }
+      n.append(ul);
+    }
+  }
+  if (isSearch && D.search.at_bound && Object.keys(D.search.at_bound).length) {
+    const p = document.createElement("p");
+    p.textContent = "The best is on the edge of the range searched (" +
+      Object.entries(D.search.at_bound).map(([k, v]) => `${k} at its ${v} end`).join(", ") +
+      "): the range stopped it there, not the metric.";
+    n.append(p);
+  }
+  if (!D.bands) return;
+  const o = D.bands.ordering[S.y];
+  const p = document.createElement("p");
+  if (!o) { p.textContent = `Bands: ${S.y} is not banded.`; n.append(p); return; }
+  p.textContent = `Bands, ${S.y}, over all ${ok.length} runs: the order of ${o.held} of ${o.pairs} pairs ` +
+    `holds in every one of ${D.bands.scenarios.length} scenarios` + (o.ties ? ` (${o.ties} pairs tied)` : "") + ".";
+  n.append(p);
+  const shown = new Set(points.map((q) => q.r.variant));
+  const flips = o.flips.filter((f) => shown.has(f.lower) && shown.has(f.higher));
+  const p2 = document.createElement("p");
+  p2.textContent = flips.length
+    ? `Among the ${shown.size} runs on the chart, ${flips.length} pair(s) swap order in some scenario:`
+    : `Among the ${shown.size} runs on the chart, every pair keeps its order in every scenario.`;
+  n.append(p2);
+  if (flips.length) {
+    const ul = document.createElement("ul");
+    const desc = (v) => `${v} (${params.map((q) => `${q}=${fmt(byVid[v].values[q])}`).join(", ")})`;
+    for (const f of flips.slice(0, 5)) {
+      const li = document.createElement("li");
+      li.textContent = `${desc(f.lower)} < ${desc(f.higher)}: swaps under ${f.scenarios.join(", ")}`;
+      ul.append(li);
+    }
+    if (flips.length > 5) {
+      const li = document.createElement("li"); li.textContent = `... ${flips.length - 5} more`; ul.append(li);
+    }
+    n.append(ul);
+  }
+}
+
+// -- detail -------------------------------------------------------------------------
+function detail() {
+  const d = $("detail"); d.replaceChildren();
+  const r = byVid[S.selected];
+  if (!r) { const h = document.createElement("h2"); h.textContent = "Select a run"; d.append(h); return; }
+  const h = document.createElement("h2");
+  h.textContent = r.variant + (isSearch && D.search.best && D.search.best.variant === r.variant ? " (best)" : "");
+  d.append(h);
+  if (r.status !== "ok") { const p = document.createElement("p"); p.className = "failed"; p.textContent = r.status; d.append(p); }
+  const section = (title, keys) => {
+    if (!keys.length) return;
+    const g = document.createElement("div"); g.className = "group"; g.textContent = title; d.append(g);
+    const dl = document.createElement("dl");
+    for (const k of keys) {
+      const dt = document.createElement("dt"); dt.textContent = label(k);
+      const dd = document.createElement("dd");
+      const v = r.values[k], lo = r.values[k + "_lo"], hi = r.values[k + "_hi"];
+      dd.textContent = fmt(v);
+      if (num(lo) && num(hi) && hi > lo) {
+        const s = document.createElement("span"); s.className = "band"; s.textContent = `  [${fmt(lo)}..${fmt(hi)}]`;
+        dd.append(s);
+      }
+      dl.append(dt, dd);
+    }
+    d.append(dl);
+  };
+  section("Settings", params);
+  section("Metrics", D.metrics.filter((k) => r.values[k] !== null && r.values[k] !== undefined));
+  const f = r.files, links = document.createElement("div"); links.className = "files";
+  for (const [k, t] of [["gcode", "G-code"], ["log", "deposit log"], ["json", "deposit.json"]]) {
+    if (!f[k]) continue;
+    const a = document.createElement("a"); a.href = f[k]; a.textContent = t; links.append(a);
+  }
+  if (links.childNodes.length) d.append(links);
+  if (f.tile) { const img = document.createElement("img"); img.src = f.tile; img.alt = `render of ${r.variant}`; d.append(img); }
+}
+
+// -- table --------------------------------------------------------------------------
+const SHOWN = ["sag_first_mm", "sag_max_mm", "on_floor", "bond_median_ms", "threads", "thread_len_max_mm", "ooze_pct", "seconds"];
+function table() {
+  const t = $("table"); t.replaceChildren();
+  const cols = ["variant", ...(isSearch ? ["order"] : []), ...params,
+    ...[S.y, ...SHOWN.filter((m) => m !== S.y)].filter((m) => D.metrics.includes(m)), "status"];
+  const thead = document.createElement("thead"), tr = document.createElement("tr");
+  for (const c of cols) {
+    const th = document.createElement("th"); const b = document.createElement("button");
+    b.textContent = c + (S.sort.key === c ? (S.sort.dir > 0 ? " ▲" : " ▼") : "");
+    b.addEventListener("click", () => { S.sort = { key: c, dir: S.sort.key === c ? -S.sort.dir : 1 }; table(); });
+    th.append(b); th.setAttribute("aria-sort", S.sort.key === c ? (S.sort.dir > 0 ? "ascending" : "descending") : "none");
+    tr.append(th);
+  }
+  thead.append(tr); t.append(thead);
+  const get = (r, c) => (c === "variant" ? r.variant : c === "status" ? r.status : r.values[c]);
+  const rows = [...D.rows];
+  if (S.sort.key) {
+    rows.sort((a, b) => {
+      const x = get(a, S.sort.key), y = get(b, S.sort.key);
+      if (x === y) return 0; if (x === null || x === undefined) return 1; if (y === null || y === undefined) return -1;
+      return (x < y ? -1 : 1) * S.sort.dir;
+    });
+  }
+  const tb = document.createElement("tbody");
+  for (const r of rows) {
+    const row = document.createElement("tr"); row.tabIndex = 0;
+    if (r.variant === S.selected) row.className = "sel";
+    for (const c of cols) {
+      const td = document.createElement("td");
+      if (c === "status") {
+        td.textContent = r.status === "ok" ? "ok" : "failed";
+        if (r.status !== "ok") { td.className = "failed"; td.title = r.status; }
+      } else {
+        td.textContent = fmt(get(r, c));
+        const lo = r.values[c + "_lo"], hi = r.values[c + "_hi"];
+        if (c === S.y && num(lo) && num(hi) && hi > lo) {
+          const s = document.createElement("span"); s.className = "band"; s.textContent = ` [${fmt(lo)}..${fmt(hi)}]`;
+          td.append(s);
+        }
+      }
+      row.append(td);
+    }
+    row.addEventListener("click", () => select_(r.variant));
+    row.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select_(r.variant); } });
+    tb.append(row);
+  }
+  t.append(tb);
+}
+
+// -- go -----------------------------------------------------------------------------
+resetColour(); header(); controls(); draw(); table(); detail();
+const svg = $("chart");
+svg.addEventListener("pointermove", (e) => showTip(nearest(e), e));
+svg.addEventListener("pointerleave", () => showTip(null));
+svg.addEventListener("click", (e) => { const q = nearest(e); if (q) select_(q.r.variant); });
+window.addEventListener("resize", () => draw());
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => draw());
+</script>
+</body>
+</html>

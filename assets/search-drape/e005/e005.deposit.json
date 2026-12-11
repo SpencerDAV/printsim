@@ -1,0 +1,509 @@
+{
+  "cards": [],
+  "deposit": {
+    "mass_error": 6.8833827526759706e-15,
+    "ooze_fraction": 0.0007264407800426681,
+    "sections": 10188,
+    "strands": 11,
+    "travel_fraction": 0.0007060860436062468,
+    "volume_delivered_mm3": 48.77212069492762,
+    "volume_oozed_mm3": 0.03543005740195838,
+    "volume_represented_mm3": 48.51295144659146,
+    "volume_stationary_mm3": 0.2591692483364968,
+    "volume_travel_mm3": 0.034254317950585714
+  },
+  "flow_dt": 0.0002,
+  "label": "e005",
+  "layer_height_mm": 0.2,
+  "machine": "generic-fff-0.4",
+  "material": "PLA",
+  "mesh": null,
+  "nozzle_diameter_mm": 0.4,
+  "pressure_advance_s": 0.04,
+  "ring_spacing_mm": 0.05,
+  "shape_claim": "none: the cross-section shape is prescribed (stadium when pressed, circle when free), not solved. Area is exact by mass balance. See D60 and D56.",
+  "thermal": {
+    "bond": {
+      "colour_scale_s": [
+        0.001,
+        1.0
+      ],
+      "headline_clock": "card",
+      "healing_ratio": {
+        "area_weighted_median": 1.0,
+        "max": 1.0,
+        "min": 0.44934150459200045
+      },
+      "interfaces": 3633,
+      "landed_interfaces": 268,
+      "landed_tau_eq_s_card": {
+        "area_weighted_median": 0.0019574808042798464,
+        "max": 0.021692401380925378,
+        "min": 0.0003791308192093761
+      },
+      "lateral_interfaces": "not measured (see printsim/thermal/bond.py)",
+      "peak_K": {
+        "area_weighted_median": 425.3863110491871,
+        "max": 491.8924075608668,
+        "min": 366.3912517000513
+      },
+      "ply": null,
+      "quantity": "tau_eq at each layer-to-layer interface, s at T_ref (plan section 2)",
+      "still_above_T_solid_at_end": 0,
+      "t_rep_s": 0.0093,
+      "tau_eq_s": {
+        "card": {
+          "area_weighted_median": 0.015979130648738217,
+          "max": 0.2785837933586568,
+          "min": 0.0003791308192093761
+        },
+        "card-Ts+": {
+          "area_weighted_median": 0.01562605237177709,
+          "max": 0.278553327667775,
+          "min": 0.0003301248207844177
+        },
+        "card-Ts-": {
+          "area_weighted_median": 0.01617832590900996,
+          "max": 0.27860887034573445,
+          "min": 0.00041135681901489815
+        },
+        "wlf": {
+          "area_weighted_median": 0.00133870418568429,
+          "max": 0.23894926716877854,
+          "min": 3.9530586699228886e-08
+        }
+      }
+    },
+    "colour_scale": {
+      "T_air_K": 298.15,
+      "T_hot_K": 491.9000000000005,
+      "T_solid_K": 338.15,
+      "note": "RdYlBu diverging, neutral at T_solid: blue solid, red melt"
+    },
+    "energy": {
+      "born_J": 20.979425853078304,
+      "relative_error": -4.9501860066155655e-11,
+      "stored_J": 1.6419584382998795,
+      "to_air_J": 15.97740628601373,
+      "to_bed_J": 3.3600611277261736
+    },
+    "lateral_cell_mm": 0.08137724354424,
+    "nodes": 16416,
+    "params": {
+      "R_bed": 0.0,
+      "R_interlayer": 0.0,
+      "T_air": 298.15,
+      "T_bed": 333.15,
+      "T_solid": 338.15,
+      "cp": 1800.0,
+      "emissivity": 0.92,
+      "fan_air_speed": 0.4,
+      "free_h": "kuehn-goldstein",
+      "free_h_T_frac": 0.5,
+      "h_air": 40.0,
+      "h_fan": 100.0,
+      "k": 0.13,
+      "line_contact_fraction": 0.5,
+      "n_z": 12,
+      "rho": 1240.0,
+      "sag_law": "thread",
+      "sag_while_drawn": true
+    },
+    "sag": {
+      "booked_vs_drawn": {
+        "max_mm": 0.005886441431701391,
+        "median_mm": 0.0004392912536612444,
+        "samples": 18640
+      },
+      "clocks": {
+        "card": "material card's shift (Arrhenius), cut off at T_solid",
+        "card-Ts+": "card shift, T_solid + 5 K",
+        "card-Ts-": "card shift, T_solid - 5 K",
+        "wlf": "universal WLF (C1 17.44, C2 51.6 K at T_g), cut off at T_solid"
+      },
+      "dangling": [],
+      "eta_0_Pa_s": 915.0,
+      "headline_clock": "card",
+      "law": "viscous string less the capillary pull pi R gamma, times the full thread's deep-sag factor (D75)",
+      "mass_error_after_sag": 0.0,
+      "spans": [
+        {
+          "capillary": 1.9863838504649824,
+          "clamped_by_floor": false,
+          "closed_at_s": 15.612200000000001,
+          "delta_mm": {
+            "card": 0.5201244917602823,
+            "card-Ts+": 0.520133907358886,
+            "card-Ts-": 0.5201165896879456,
+            "wlf": 0.5032381920728943
+          },
+          "drawn_mm": 0.5201243565056597,
+          "fan": 1.0,
+          "height_above_floor_mm": 0.87449102582304,
+          "laid_by": [
+            "extrude"
+          ],
+          "layer": 5,
+          "length_mm": 9.805000000000021,
+          "mid_mm": [
+            8.122708464500409,
+            1.0
+          ],
+          "tau_eq_s": {
+            "card": 0.1545559200429557,
+            "card-Ts+": 0.15452013736991355,
+            "card-Ts-": 0.1545828563613762,
+            "wlf": 0.11983683156938228
+          }
+        },
+        {
+          "capillary": 1.9794313357942153,
+          "clamped_by_floor": false,
+          "closed_at_s": 16.177400000000002,
+          "delta_mm": {
+            "card": 0.5218181451759407,
+            "card-Ts+": 0.5218270012802758,
+            "card-Ts-": 0.5218031321987513,
+            "wlf": 0.5046565946726665
+          },
+          "drawn_mm": 0.5218180094808957,
+          "fan": 1.0,
+          "height_above_floor_mm": 0.8614853788876206,
+          "laid_by": [
+            "extrude"
+          ],
+          "layer": 5,
+          "length_mm": 9.805000000000021,
+          "mid_mm": [
+            8.128647527613781,
+            2.0
+          ],
+          "tau_eq_s": {
+            "card": 0.15592680194661573,
+            "card-Ts+": 0.15589082882378144,
+            "card-Ts-": 0.1559796102070946,
+            "wlf": 0.12079910499667058
+          }
+        },
+        {
+          "capillary": 1.9808252173180407,
+          "clamped_by_floor": false,
+          "closed_at_s": 16.7224,
+          "delta_mm": {
+            "card": 0.5218120856019027,
+            "card-Ts+": 0.5218288518965154,
+            "card-Ts-": 0.52180268935436,
+            "wlf": 0.5046684716972549
+          },
+          "drawn_mm": 0.5218119499084335,
+          "fan": 1.0,
+          "height_above_floor_mm": 0.8614847610059848,
+          "laid_by": [
+            "extrude"
+          ],
+          "layer": 5,
+          "length_mm": 9.804999999999975,
+          "mid_mm": [
+            8.124996480272053,
+            3.0
+          ],
+          "tau_eq_s": {
+            "card": 0.15621957012254578,
+            "card-Ts+": 0.15615122472188064,
+            "card-Ts-": 0.15625328828041174,
+            "wlf": 0.12078364245037237
+          }
+        },
+        {
+          "capillary": 1.986967240929626,
+          "clamped_by_floor": false,
+          "closed_at_s": 17.2876,
+          "delta_mm": {
+            "card": 0.5228539705181737,
+            "card-Ts+": 0.5228610558981139,
+            "card-Ts-": 0.5228481592903438,
+            "wlf": 0.5054235644566998
+          },
+          "drawn_mm": 0.5228538345537699,
+          "fan": 1.0,
+          "height_above_floor_mm": 0.8614849718421357,
+          "laid_by": [
+            "extrude"
+          ],
+          "layer": 5,
+          "length_mm": 9.804999999999977,
+          "mid_mm": [
+            8.126359511842047,
+            4.0
+          ],
+          "tau_eq_s": {
+            "card": 0.1593913250849583,
+            "card-Ts+": 0.15936324181686848,
+            "card-Ts-": 0.15941163628158453,
+            "wlf": 0.12189593330334994
+          }
+        },
+        {
+          "capillary": 2.5139750962795904,
+          "clamped_by_floor": true,
+          "closed_at_s": 17.7722,
+          "delta_mm": {
+            "card": 0.3500325955414107,
+            "card-Ts+": 0.3500447470266743,
+            "card-Ts-": 0.3500234021714897,
+            "wlf": 0.34394387339587473
+          },
+          "drawn_mm": 0.3304987592822429,
+          "fan": 1.0,
+          "height_above_floor_mm": 0.3840168034539741,
+          "laid_by": [
+            "extrude"
+          ],
+          "layer": 6,
+          "length_mm": 7.704999999999984,
+          "mid_mm": [
+            7.970913945259863,
+            4.0
+          ],
+          "tau_eq_s": {
+            "card": 0.1662266757930367,
+            "card-Ts+": 0.16619632716479815,
+            "card-Ts-": 0.16624832110410556,
+            "wlf": 0.130541320660106
+          }
+        },
+        {
+          "capillary": 2.5080240226845216,
+          "clamped_by_floor": true,
+          "closed_at_s": 18.3372,
+          "delta_mm": {
+            "card": 0.3504073228558237,
+            "card-Ts+": 0.3504185344843181,
+            "card-Ts-": 0.3503972586433511,
+            "wlf": 0.3442401155119278
+          },
+          "drawn_mm": 0.3305132129474183,
+          "fan": 1.0,
+          "height_above_floor_mm": 0.3837193337020966,
+          "laid_by": [
+            "extrude"
+          ],
+          "layer": 6,
+          "length_mm": 7.704999999999984,
+          "mid_mm": [
+            8.27544204685425,
+            3.0
+          ],
+          "tau_eq_s": {
+            "card": 0.1657362638682103,
+            "card-Ts+": 0.1657078206308893,
+            "card-Ts-": 0.1657602624231135,
+            "wlf": 0.13045353627693462
+          }
+        },
+        {
+          "capillary": 2.5077862228271606,
+          "clamped_by_floor": true,
+          "closed_at_s": 18.8824,
+          "delta_mm": {
+            "card": 0.35032662842300827,
+            "card-Ts+": 0.3503373336281501,
+            "card-Ts-": 0.3503182880640581,
+            "wlf": 0.34416869551362517
+          },
+          "drawn_mm": 0.330470877137505,
+          "fan": 1.0,
+          "height_above_floor_mm": 0.38364706610630966,
+          "laid_by": [
+            "extrude"
+          ],
+          "layer": 6,
+          "length_mm": 7.704999999999986,
+          "mid_mm": [
+            7.9732019610315525,
+            2.0
+          ],
+          "tau_eq_s": {
+            "card": 0.16537385334051985,
+            "card-Ts+": 0.1653466670698801,
+            "card-Ts-": 0.16539379766897783,
+            "wlf": 0.1302207766914956
+          }
+        },
+        {
+          "capillary": 2.5089508616726337,
+          "clamped_by_floor": true,
+          "closed_at_s": 19.4476,
+          "delta_mm": {
+            "card": 0.3504665755119279,
+            "card-Ts+": 0.3504759658388522,
+            "card-Ts-": 0.3504592363873566,
+            "wlf": 0.3443365156013421
+          },
+          "drawn_mm": 0.32937897217820933,
+          "fan": 1.0,
+          "height_above_floor_mm": 0.38193734380182215,
+          "laid_by": [
+            "extrude"
+          ],
+          "layer": 6,
+          "length_mm": 7.704999999999984,
+          "mid_mm": [
+            8.278154031082638,
+            1.0
+          ],
+          "tau_eq_s": {
+            "card": 0.16623623296824397,
+            "card-Ts+": 0.1662124072772306,
+            "card-Ts-": 0.16625378786769557,
+            "wlf": 0.13070318122564803
+          }
+        },
+        {
+          "capillary": 3.328987489765565,
+          "clamped_by_floor": true,
+          "closed_at_s": 19.924,
+          "delta_mm": {
+            "card": 0.21131377269169466,
+            "card-Ts+": 0.21132314911553343,
+            "card-Ts-": 0.21130669251332507,
+            "wlf": 0.21154160220471369
+          },
+          "drawn_mm": 0.1896363916376509,
+          "fan": 1.0,
+          "height_above_floor_mm": 0.24375999135393783,
+          "laid_by": [
+            "extrude"
+          ],
+          "layer": 7,
+          "length_mm": 5.804999999999971,
+          "mid_mm": [
+            8.12411942601936,
+            1.0
+          ],
+          "tau_eq_s": {
+            "card": 0.17311914467933784,
+            "card-Ts+": 0.17309629648503744,
+            "card-Ts-": 0.1731357259564841,
+            "wlf": 0.13703308378527723
+          }
+        },
+        {
+          "capillary": 3.322217415275889,
+          "clamped_by_floor": true,
+          "closed_at_s": 20.4892,
+          "delta_mm": {
+            "card": 0.2115731000954768,
+            "card-Ts+": 0.21158242114798956,
+            "card-Ts-": 0.2115661013504207,
+            "wlf": 0.2117226349192877
+          },
+          "drawn_mm": 0.19054719923973268,
+          "fan": 1.0,
+          "height_above_floor_mm": 0.24510110279480604,
+          "laid_by": [
+            "extrude"
+          ],
+          "layer": 7,
+          "length_mm": 5.804999999999971,
+          "mid_mm": [
+            8.127236566094826,
+            2.0
+          ],
+          "tau_eq_s": {
+            "card": 0.17224242920706123,
+            "card-Ts+": 0.17221968928854095,
+            "card-Ts-": 0.17225883958112784,
+            "wlf": 0.13660748469836606
+          }
+        },
+        {
+          "capillary": 3.321887357542932,
+          "clamped_by_floor": true,
+          "closed_at_s": 21.0344,
+          "delta_mm": {
+            "card": 0.21156304698144124,
+            "card-Ts+": 0.2115722511106332,
+            "card-Ts-": 0.21155595607769348,
+            "wlf": 0.21170153921439322
+          },
+          "drawn_mm": 0.19056662247295086,
+          "fan": 1.0,
+          "height_above_floor_mm": 0.24518124149656592,
+          "laid_by": [
+            "extrude"
+          ],
+          "layer": 7,
+          "length_mm": 5.804999999999971,
+          "mid_mm": [
+            8.121407441790975,
+            3.0
+          ],
+          "tau_eq_s": {
+            "card": 0.171950877655479,
+            "card-Ts+": 0.17192842316771803,
+            "card-Ts-": 0.17196749512903614,
+            "wlf": 0.13644021303207624
+          }
+        },
+        {
+          "capillary": 3.3220572571539284,
+          "clamped_by_floor": true,
+          "closed_at_s": 21.599600000000002,
+          "delta_mm": {
+            "card": 0.21157199267327553,
+            "card-Ts+": 0.21158127644702593,
+            "card-Ts-": 0.2115649886808816,
+            "wlf": 0.2117113464737686
+          },
+          "drawn_mm": 0.18975722242509768,
+          "fan": 1.0,
+          "height_above_floor_mm": 0.24545202197473817,
+          "laid_by": [
+            "extrude"
+          ],
+          "layer": 7,
+          "length_mm": 5.80500000000006,
+          "mid_mm": [
+            8.129948550323215,
+            4.0
+          ],
+          "tau_eq_s": {
+            "card": 0.17214224972744122,
+            "card-Ts+": 0.17211959429374682,
+            "card-Ts-": 0.17215867316293776,
+            "wlf": 0.13655173890951972
+          }
+        }
+      ]
+    },
+    "segment_length_mm": 0.4,
+    "segments": 1368,
+    "snapshots": [
+      {
+        "after_last_deposit_s": 0.0,
+        "ply": null
+      }
+    ],
+    "steps": 5375,
+    "t_solidify_s": {
+      "max": 12.601700000000001,
+      "median": 6.676375,
+      "still_above_at_end": 0
+    },
+    "thermal_claim": "temperature history from a linear conduction network with uncalibrated h_air, h_fan and zero contact resistance (T2c: interface tau_eq within ~4% at the defaults, D62); free spans sagged by the viscous-string law on that history (T3 analytic, D63), with tension from the nozzle and sag while a span is still being drawn both ignored. Layer-to-layer interfaces carry a bonding clock (tau_eq at T_ref, D64); lateral interfaces and bond strength are not claimed. eta_0 and the shift are published values for PDLLA 4060D, not this filament (D67, D68), and the Arrhenius is unchecked near T_g; h_air and h_fan are uncalibrated. No physical thermal measurement exists (T4, T5 not measured). The cross-section is unchanged: shape_claim applies in full."
+  },
+  "threads": {
+    "definition": "a stretch of deposit laid by one travel or dwell within one run of flow, cut where its equivalent diameter first falls below break_um (uncalibrated, D92); 'bridged' threads were still whole when the next extrusion picked them up. Diameters are the equivalent circle of the mass-balance area (D81)",
+    "summary": {
+      "break_um": 40.0,
+      "bridged": 0,
+      "broke": 0,
+      "count": 0,
+      "min_length_mm": 0.5,
+      "past_break_mm3": 0.0,
+      "ran_out": 0
+    },
+    "threads": []
+  }
+}

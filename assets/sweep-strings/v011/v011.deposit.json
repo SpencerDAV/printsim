@@ -1,0 +1,160 @@
+{
+  "cards": [],
+  "deposit": {
+    "mass_error": 7.327471962526033e-15,
+    "ooze_fraction": 0.004044199602257977,
+    "sections": 5262,
+    "strands": 7,
+    "travel_fraction": 0.003551819355906852,
+    "volume_delivered_mm3": 25.575591985440667,
+    "volume_oozed_mm3": 0.10343279893503145,
+    "volume_represented_mm3": 25.358648381669294,
+    "volume_stationary_mm3": 0.2169436037715581,
+    "volume_travel_mm3": 0.09006933816164897
+  },
+  "flow_dt": 0.0002,
+  "label": "v011",
+  "layer_height_mm": 0.2,
+  "machine": "generic-fff-0.4",
+  "material": "PLA",
+  "mesh": {
+    "scale_to_mm": 1000.0,
+    "strands": 7,
+    "triangles": 336768,
+    "vertices": 168398
+  },
+  "nozzle_diameter_mm": 0.4,
+  "pressure_advance_s": 0.04,
+  "ring_spacing_mm": 0.05,
+  "shape_claim": "none: the cross-section shape is prescribed (stadium when pressed, circle when free), not solved. Area is exact by mass balance. See D60 and D56.",
+  "thermal": {
+    "bond": {
+      "colour_scale_s": [
+        0.001,
+        1.0
+      ],
+      "headline_clock": "card",
+      "healing_ratio": {
+        "area_weighted_median": 1.0,
+        "max": 1.0,
+        "min": 0.8798271642184139
+      },
+      "interfaces": 2345,
+      "landed_interfaces": 0,
+      "lateral_interfaces": "not measured (see printsim/thermal/bond.py)",
+      "peak_K": {
+        "area_weighted_median": 435.26609159135796,
+        "max": 483.1248616038881,
+        "min": 396.6272969239053
+      },
+      "ply": "out\\page\\sweep-strings-cliff\\v011\\v011.bond.ply",
+      "quantity": "tau_eq at each layer-to-layer interface, s at T_ref (plan section 2)",
+      "still_above_T_solid_at_end": 0,
+      "t_rep_s": 0.0093,
+      "tau_eq_s": {
+        "card": {
+          "area_weighted_median": 0.026910760107217043,
+          "max": 0.25864569347500616,
+          "min": 0.005572786620512614
+        },
+        "card-Ts+": {
+          "area_weighted_median": 0.02681313967389386,
+          "max": 0.25853585064773793,
+          "min": 0.00551060041148329
+        },
+        "card-Ts-": {
+          "area_weighted_median": 0.026978593543569917,
+          "max": 0.25872131934838405,
+          "min": 0.005622944915129087
+        },
+        "wlf": {
+          "area_weighted_median": 0.0035061416240821028,
+          "max": 0.19041722541656078,
+          "min": 6.328110799726946e-05
+        }
+      }
+    },
+    "colour_scale": {
+      "T_air_K": 298.15,
+      "T_hot_K": 483.15000000000043,
+      "T_solid_K": 338.15,
+      "note": "RdYlBu diverging, neutral at T_solid: blue solid, red melt"
+    },
+    "energy": {
+      "born_J": 10.471093089758805,
+      "relative_error": 1.6565724693736826e-12,
+      "stored_J": 1.4565530549258643,
+      "to_air_J": 6.199803202595396,
+      "to_bed_J": 2.8147368322548907
+    },
+    "lateral_cell_mm": 0.10341269588173851,
+    "nodes": 8556,
+    "params": {
+      "R_bed": 0.0,
+      "R_interlayer": 0.0,
+      "T_air": 298.15,
+      "T_bed": 333.15,
+      "T_solid": 338.15,
+      "cp": 1800.0,
+      "emissivity": 0.92,
+      "fan_air_speed": 0.4,
+      "free_h": "kuehn-goldstein",
+      "free_h_T_frac": 0.5,
+      "h_air": 40.0,
+      "h_fan": 100.0,
+      "k": 0.13,
+      "line_contact_fraction": 0.5,
+      "n_z": 12,
+      "rho": 1240.0,
+      "sag_law": "thread",
+      "sag_while_drawn": true
+    },
+    "sag": {
+      "booked_vs_drawn": {
+        "max_mm": 0.0,
+        "median_mm": 0.0,
+        "samples": 0
+      },
+      "clocks": {
+        "card": "material card's shift (Arrhenius), cut off at T_solid",
+        "card-Ts+": "card shift, T_solid + 5 K",
+        "card-Ts-": "card shift, T_solid - 5 K",
+        "wlf": "universal WLF (C1 17.44, C2 51.6 K at T_g), cut off at T_solid"
+      },
+      "dangling": [],
+      "eta_0_Pa_s": 915.0,
+      "headline_clock": "card",
+      "law": "viscous string less the capillary pull pi R gamma, times the full thread's deep-sag factor (D75)",
+      "mass_error_after_sag": 0.0,
+      "spans": []
+    },
+    "segment_length_mm": 0.4,
+    "segments": 713,
+    "snapshots": [
+      {
+        "after_last_deposit_s": 0.0,
+        "ply": "out\\page\\sweep-strings-cliff\\v011\\v011.T+0.00s.ply"
+      }
+    ],
+    "steps": 2466,
+    "t_solidify_s": {
+      "max": 10.58794,
+      "median": 7.090266666666667,
+      "still_above_at_end": 0
+    },
+    "thermal_claim": "temperature history from a linear conduction network with uncalibrated h_air, h_fan and zero contact resistance (T2c: interface tau_eq within ~4% at the defaults, D62); free spans sagged by the viscous-string law on that history (T3 analytic, D63), with tension from the nozzle and sag while a span is still being drawn both ignored. Layer-to-layer interfaces carry a bonding clock (tau_eq at T_ref, D64); lateral interfaces and bond strength are not claimed. eta_0 and the shift are published values for PDLLA 4060D, not this filament (D67, D68), and the Arrhenius is unchecked near T_g; h_air and h_fan are uncalibrated. No physical thermal measurement exists (T4, T5 not measured). The cross-section is unchanged: shape_claim applies in full."
+  },
+  "threads": {
+    "definition": "a stretch of deposit laid by one travel or dwell within one run of flow, cut where its equivalent diameter first falls below break_um (uncalibrated, D92); 'bridged' threads were still whole when the next extrusion picked them up. Diameters are the equivalent circle of the mass-balance area (D81)",
+    "summary": {
+      "break_um": 40.0,
+      "bridged": 0,
+      "broke": 0,
+      "count": 0,
+      "min_length_mm": 0.5,
+      "past_break_mm3": 0.0,
+      "ran_out": 0
+    },
+    "threads": []
+  }
+}

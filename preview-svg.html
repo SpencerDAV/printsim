@@ -1,0 +1,141 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>asset preview</title>
+<link rel="icon" href="assets/favicon.svg">
+<style>
+ body{margin:0;font:14px ui-monospace,Consolas,monospace}
+ section{padding:28px}
+ .dark{background:#1a1a19;--ink:#e8e7e1;--ink-mute:#8a8a84;--rule:#3a3a37;--band:#9a9a92;--ok:#58c08a;--warn:#ff9a3c;color:#e8e7e1}
+ .light{background:#fcfcfb;--ink:#24241f;--ink-mute:#6f6f6a;--rule:#d8d7d0;--band:#7a7a72;--ok:#2f8f5b;--warn:#c4661a;color:#24241f}
+ svg.schema{width:720px;display:block}
+ h2{font:600 13px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+ .ico{width:44px;height:44px}
+</style></head><body><section class="dark"><h2>dark — schematic inlined</h2><svg class="schema" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img"
+     aria-labelledby="opTitle opDesc" font-family="ui-monospace, Menlo, Consolas, monospace">
+  <title id="opTitle">Two banded comparisons: one whose order holds, one whose order flips</title>
+  <desc id="opDesc">Each variant is drawn as a band from its low to its high scenario with a
+    dot at the nominal value. Thin lines join the two variants within the same scenario. On
+    the left the joining lines never cross, so A beats B in every scenario even though the
+    bands overlap. On the right they cross, so the order is not decided.</desc>
+
+  <style>
+    .ink   { fill: var(--ink, #e8e7e1); }
+    .mute  { fill: var(--ink-mute, #8a8a84); }
+    .rule  { stroke: var(--rule, #3a3a37); stroke-width: 1; }
+    .band  { fill: var(--band, #9a9a92); fill-opacity: .15;
+             stroke: var(--band, #9a9a92); stroke-opacity: .55; stroke-width: 1; }
+    .cap2  { stroke: var(--band, #9a9a92); stroke-opacity: .8; stroke-width: 1.4; }
+    .dot   { fill: var(--ink, #e8e7e1); }
+    .hold  { stroke: var(--ok, #58c08a); stroke-width: 1.6; fill: none; }
+    .flip  { stroke: var(--warn, #ff9a3c); stroke-width: 1.6; fill: none; }
+    .lbl   { font-size: 13px; }
+    .hdr   { font-size: 14px; font-weight: 600; letter-spacing: .02em; }
+    .cap   { font-size: 12px; }
+  </style>
+
+  <!-- left panel: the order holds -->
+  <g>
+    <text x="60" y="34" class="ink hdr">order holds</text>
+    <text x="60" y="52" class="mute cap">bands overlap, every scenario agrees</text>
+    <line x1="60" y1="240" x2="300" y2="240" class="rule"/>
+    <rect x="107" y="136.8" width="26" height="60.8" class="band" rx="2"/>
+    <line x1="107" y1="136.8" x2="133" y2="136.8" class="cap2"/>
+    <line x1="107" y1="197.6" x2="133" y2="197.6" class="cap2"/>
+    <rect x="227" y="85.6"  width="26" height="70.4" class="band" rx="2"/>
+    <line x1="227" y1="85.6" x2="253" y2="85.6" class="cap2"/>
+    <line x1="227" y1="156"  x2="253" y2="156"  class="cap2"/>
+    <path class="hold" d="M120 197.6 L240 156"/>
+    <path class="hold" d="M120 172   L240 127.2"/>
+    <path class="hold" d="M120 136.8 L240 85.6"/>
+    <circle cx="120" cy="172"   r="4.5" class="dot"/>
+    <circle cx="240" cy="127.2" r="4.5" class="dot"/>
+    <text x="120" y="262" class="ink lbl" text-anchor="middle">A</text>
+    <text x="240" y="262" class="ink lbl" text-anchor="middle">B</text>
+    <text x="60" y="288" class="mute cap">A wins. Report it.</text>
+  </g>
+
+  <!-- right panel: the order flips -->
+  <g>
+    <text x="440" y="34" class="ink hdr">order flips</text>
+    <text x="440" y="52" class="mute cap">one scenario reverses the ranking</text>
+    <line x1="440" y1="240" x2="680" y2="240" class="rule"/>
+    <rect x="487" y="108"   width="26" height="80"   class="band" rx="2"/>
+    <line x1="487" y1="108" x2="513" y2="108" class="cap2"/>
+    <line x1="487" y1="188" x2="513" y2="188" class="cap2"/>
+    <rect x="607" y="133.6" width="26" height="38.4" class="band" rx="2"/>
+    <line x1="607" y1="133.6" x2="633" y2="133.6" class="cap2"/>
+    <line x1="607" y1="172"   x2="633" y2="172"   class="cap2"/>
+    <path class="flip" d="M500 188   L620 172"/>
+    <path class="flip" d="M500 159.2 L620 152.8"/>
+    <path class="flip" d="M500 108   L620 133.6"/>
+    <circle cx="500" cy="159.2" r="4.5" class="dot"/>
+    <circle cx="620" cy="152.8" r="4.5" class="dot"/>
+    <text x="500" y="262" class="ink lbl" text-anchor="middle">A</text>
+    <text x="620" y="262" class="ink lbl" text-anchor="middle">B</text>
+    <text x="440" y="288" class="mute cap">Undecided. Say so.</text>
+  </g>
+</svg>
+<p><img class="ico" src="assets/favicon.svg" alt=""> favicon (own colours)</p><img src="assets/tornado.dark.svg" style="width:620px" alt=""></section><section class="light"><h2>light — schematic inlined</h2><svg class="schema" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img"
+     aria-labelledby="opTitle opDesc" font-family="ui-monospace, Menlo, Consolas, monospace">
+  <title id="opTitle">Two banded comparisons: one whose order holds, one whose order flips</title>
+  <desc id="opDesc">Each variant is drawn as a band from its low to its high scenario with a
+    dot at the nominal value. Thin lines join the two variants within the same scenario. On
+    the left the joining lines never cross, so A beats B in every scenario even though the
+    bands overlap. On the right they cross, so the order is not decided.</desc>
+
+  <style>
+    .ink   { fill: var(--ink, #e8e7e1); }
+    .mute  { fill: var(--ink-mute, #8a8a84); }
+    .rule  { stroke: var(--rule, #3a3a37); stroke-width: 1; }
+    .band  { fill: var(--band, #9a9a92); fill-opacity: .15;
+             stroke: var(--band, #9a9a92); stroke-opacity: .55; stroke-width: 1; }
+    .cap2  { stroke: var(--band, #9a9a92); stroke-opacity: .8; stroke-width: 1.4; }
+    .dot   { fill: var(--ink, #e8e7e1); }
+    .hold  { stroke: var(--ok, #58c08a); stroke-width: 1.6; fill: none; }
+    .flip  { stroke: var(--warn, #ff9a3c); stroke-width: 1.6; fill: none; }
+    .lbl   { font-size: 13px; }
+    .hdr   { font-size: 14px; font-weight: 600; letter-spacing: .02em; }
+    .cap   { font-size: 12px; }
+  </style>
+
+  <!-- left panel: the order holds -->
+  <g>
+    <text x="60" y="34" class="ink hdr">order holds</text>
+    <text x="60" y="52" class="mute cap">bands overlap, every scenario agrees</text>
+    <line x1="60" y1="240" x2="300" y2="240" class="rule"/>
+    <rect x="107" y="136.8" width="26" height="60.8" class="band" rx="2"/>
+    <line x1="107" y1="136.8" x2="133" y2="136.8" class="cap2"/>
+    <line x1="107" y1="197.6" x2="133" y2="197.6" class="cap2"/>
+    <rect x="227" y="85.6"  width="26" height="70.4" class="band" rx="2"/>
+    <line x1="227" y1="85.6" x2="253" y2="85.6" class="cap2"/>
+    <line x1="227" y1="156"  x2="253" y2="156"  class="cap2"/>
+    <path class="hold" d="M120 197.6 L240 156"/>
+    <path class="hold" d="M120 172   L240 127.2"/>
+    <path class="hold" d="M120 136.8 L240 85.6"/>
+    <circle cx="120" cy="172"   r="4.5" class="dot"/>
+    <circle cx="240" cy="127.2" r="4.5" class="dot"/>
+    <text x="120" y="262" class="ink lbl" text-anchor="middle">A</text>
+    <text x="240" y="262" class="ink lbl" text-anchor="middle">B</text>
+    <text x="60" y="288" class="mute cap">A wins. Report it.</text>
+  </g>
+
+  <!-- right panel: the order flips -->
+  <g>
+    <text x="440" y="34" class="ink hdr">order flips</text>
+    <text x="440" y="52" class="mute cap">one scenario reverses the ranking</text>
+    <line x1="440" y1="240" x2="680" y2="240" class="rule"/>
+    <rect x="487" y="108"   width="26" height="80"   class="band" rx="2"/>
+    <line x1="487" y1="108" x2="513" y2="108" class="cap2"/>
+    <line x1="487" y1="188" x2="513" y2="188" class="cap2"/>
+    <rect x="607" y="133.6" width="26" height="38.4" class="band" rx="2"/>
+    <line x1="607" y1="133.6" x2="633" y2="133.6" class="cap2"/>
+    <line x1="607" y1="172"   x2="633" y2="172"   class="cap2"/>
+    <path class="flip" d="M500 188   L620 172"/>
+    <path class="flip" d="M500 159.2 L620 152.8"/>
+    <path class="flip" d="M500 108   L620 133.6"/>
+    <circle cx="500" cy="159.2" r="4.5" class="dot"/>
+    <circle cx="620" cy="152.8" r="4.5" class="dot"/>
+    <text x="500" y="262" class="ink lbl" text-anchor="middle">A</text>
+    <text x="620" y="262" class="ink lbl" text-anchor="middle">B</text>
+    <text x="440" y="288" class="mute cap">Undecided. Say so.</text>
+  </g>
+</svg>
+<p><img class="ico" src="assets/favicon.svg" alt=""> favicon (own colours)</p><img src="assets/tornado.light.svg" style="width:620px" alt=""></section></body></html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  <!-- The in-page lockup glyph. Unlike favicon.svg it takes the page's colour, so it
+       follows the theme toggle rather than the operating system. -->
+  <path fill="currentColor" d="M11 3h10v8l-3.4 4.4h-3.2L11 11z"/>
+  <path fill="currentColor" opacity=".5" d="M3 26h6v3H3zM23 26h6v3h-6z"/>
+  <path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"
+        d="M6 26c5 0 5-5.5 10-5.5S21 26 26 26"/>
+</svg>

@@ -1,0 +1,19 @@
+  T at +0.00 s:   35.0 ..  201.6 C, 18.6% of segments above T_solid -> (no mesh)
+  bond: 3692 interfaces, tau_eq 0.4 .. 204.2 ms (area-weighted median 12.8 ms) -> None
+  thermal: 16368 nodes, 5411 steps, energy balance -7.8e-11, median t_solidify 6.92 s
+  sag: 12 spans (12 of 1 mm or more), 0 dangling, mass error after sag +0.0e+00; booked for later layers vs drawn: max 0.006 mm, median 0.000 mm
+      9.81 mm  extrude: delta 0.489 mm (wlf 0.461), drawn 0.489 mm
+      9.81 mm  extrude: delta 0.492 mm (wlf 0.463), drawn 0.492 mm
+      9.80 mm  extrude: delta 0.492 mm (wlf 0.463), drawn 0.492 mm
+      9.80 mm  extrude: delta 0.494 mm (wlf 0.464), drawn 0.494 mm
+      7.51 mm  extrude: delta 0.317 mm (wlf 0.305), drawn 0.296 mm - on the floor
+      7.51 mm  extrude: delta 0.318 mm (wlf 0.306), drawn 0.296 mm - on the floor
+      7.50 mm  extrude: delta 0.318 mm (wlf 0.306), drawn 0.296 mm - on the floor
+      7.51 mm  extrude: delta 0.318 mm (wlf 0.306), drawn 0.294 mm - on the floor
+      5.50 mm  extrude: delta 0.183 mm (wlf 0.181), drawn 0.160 mm - on the floor
+      5.51 mm  extrude: delta 0.184 mm (wlf 0.181), drawn 0.161 mm - on the floor
+      5.51 mm  extrude: delta 0.184 mm (wlf 0.181), drawn 0.161 mm - on the floor
+      5.50 mm  extrude: delta 0.184 mm (wlf 0.182), drawn 0.160 mm - on the floor
+e001: 11 strands, 10187 sections
+  delivered 48.7817 mm^3, represented 48.4187 mm^3, stationary 0.3630 mm^3
+  mass error -0.000%   ooze 0.1% of delivered at the nozzle, 0.1% of the geometry landed on a travel

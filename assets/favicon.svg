@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="PrintSim">
+  <!-- A nozzle over a bead that sags between two supports. A favicon can never inherit the
+       page's colours, so it carries its own and answers prefers-color-scheme itself. -->
+  <style>
+    .fg { fill: #1a1a19; }
+    .fs { stroke: #1a1a19; }
+    @media (prefers-color-scheme: dark) {
+      .fg { fill: #e8e7e1; }
+      .fs { stroke: #e8e7e1; }
+    }
+  </style>
+  <path class="fg" d="M11 3h10v8l-3.4 4.4h-3.2L11 11z"/>
+  <path class="fg" d="M3 26h6v3H3zM23 26h6v3h-6z" opacity=".5"/>
+  <path class="fs" d="M6 26c5 0 5-5.5 10-5.5S21 26 26 26" fill="none"
+        stroke-width="2.6" stroke-linecap="round"/>
+</svg>

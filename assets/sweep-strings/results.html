@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>strings - explore results</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --plane: #f9f9f7; --surface: #fcfcfb;
+  --ink: #0b0b0b; --ink-2: #52514e; --ink-3: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --wash: #f0efec;
+  --ring: rgba(11,11,11,0.10);
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a;
+  --critical: #d03b3b;
+  --ramp: #86b6ef,#6da7ec,#5598e7,#3987e5,#2a78d6,#256abf,#1c5cab,#184f95,#104281,#0d366b;
+}
+@media (prefers-color-scheme: dark) {
+  .viz-root {
+    color-scheme: dark;
+    --plane: #0d0d0d; --surface: #1a1a19;
+    --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #898781;
+    --grid: #2c2c2a; --axis: #383835; --wash: #383835;
+    --ring: rgba(255,255,255,0.10);
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70;
+    --ramp: #184f95,#1c5cab,#256abf,#2a78d6,#3987e5,#5598e7,#6da7ec,#86b6ef,#9ec5f4,#b7d3f6;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--plane); }
+body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.viz-root { color: var(--ink); background: var(--plane); min-height: 100vh; padding: 24px; }
+.wrap { max-width: 1240px; margin: 0 auto; }
+h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+h2 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+.sub { color: var(--ink-2); margin: 0 0 16px; }
+.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 16px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; margin-bottom: 12px; }
+.controls label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--ink-2); }
+select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--axis);
+  border-radius: 6px; padding: 4px 8px; min-width: 120px; }
+.check { flex-direction: row !important; align-items: center; gap: 6px !important; padding-bottom: 6px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+.chart-card { position: relative; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font-family: inherit; }
+.tick { fill: var(--ink-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+.axis-title { fill: var(--ink-2); font-size: 12px; }
+.direct { fill: var(--ink-2); font-size: 11px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin: 0 0 8px; min-height: 18px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.key { display: inline-block; width: 14px; height: 2px; border-radius: 1px; }
+.dotkey { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+.hollow { background: transparent !important; border: 2px solid var(--ink-3); width: 9px; height: 9px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--ring);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+  min-width: 150px; display: none; z-index: 2; }
+.tip b { font-size: 14px; font-weight: 600; display: block; }
+.tip .muted { color: var(--ink-3); }
+.tip .row { display: flex; gap: 8px; justify-content: space-between; color: var(--ink-2); }
+.note { color: var(--ink-2); font-size: 13px; margin: 10px 0 0; }
+.note ul { margin: 4px 0 0; padding-left: 18px; }
+.detail dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: 13px; }
+.detail dt { color: var(--ink-2); }
+.detail dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+.detail .group { margin: 12px 0 4px; font-size: 12px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.04em; }
+.detail img { width: 100%; border-radius: 6px; margin-top: 8px; border: 1px solid var(--ring); }
+.files { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; }
+a { color: var(--s1); }
+.hero { display: flex; gap: 28px; flex-wrap: wrap; margin: 0 0 16px; }
+.stat .label { font-size: 12px; color: var(--ink-2); }
+.stat .value { font-size: 22px; font-weight: 600; }
+.table-card { margin-top: 16px; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th button { all: unset; cursor: pointer; color: var(--ink-2); font-weight: 600; }
+th button:focus-visible, tbody tr:focus-visible { outline: 2px solid var(--s1); outline-offset: -2px; }
+td { font-variant-numeric: tabular-nums; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--wash); }
+tbody tr.sel { background: var(--wash); box-shadow: inset 3px 0 0 var(--s1); }
+.failed { color: var(--ink); }
+.failed::before { content: "\2715  "; color: var(--critical); font-weight: 700; }
+.band { color: var(--ink-3); }
+.claim { color: var(--ink-2); font-size: 12px; margin-top: 16px; max-width: 900px; }
+</style>
+</head>
+<body>
+<div class="viz-root"><div class="wrap">
+  <h1 id="title"></h1>
+  <p class="sub" id="subtitle"></p>
+  <div class="hero" id="hero"></div>
+  <div class="controls" id="controls"></div>
+  <div class="layout">
+    <div class="card chart-card" id="chart-card">
+      <div class="legend" id="legend"></div>
+      <svg id="chart" role="img" aria-labelledby="chart-desc"><desc id="chart-desc"></desc></svg>
+      <div class="tip" id="tip"></div>
+      <div class="note" id="bandnote"></div>
+    </div>
+    <div class="card detail" id="detail"><h2>Select a run</h2>
+      <p class="note">Click a point or a table row to see all its numbers and files.</p></div>
+  </div>
+  <div class="card table-card"><h2>Every run</h2><table id="table"></table></div>
+  <p class="claim" id="claim"></p>
+</div></div>
+<script id="data" type="application/json">{"kind": "explore", "pattern": "strings", "params": ["retract_mm", "travel_speed"], "fixed": {}, "units": {"gap": "mm", "post_width": "mm", "layers": "layers", "print_speed": "mm/s", "travel_speed": "mm/s", "retract_mm": "mm", "dwell": "s", "z_hop": "mm", "flow": "ratio", "fan": "0-1", "fan_air_speed": "m/s", "temperature": "C"}, "metrics": ["seconds", "delivered_mm3", "mass_error", "ooze_pct", "threads", "threads_bridged", "threads_broke", "thread_bridged_max_mm", "thread_len_total_mm", "thread_len_max_mm", "thread_free_mm", "thread_vol_mm3", "thread_d_mean_um", "thread_d_min_um", "t_solidify_median_s", "energy_error", "bond_median_ms", "spans", "span_max_mm", "sag_max_mm", "sag_mean_mm", "sag_first_mm", "sag_last_mm", "span_last_mm", "on_floor"], "options": {"material": "pla", "machine": "generic-fff-0.4", "bands": []}, "rows": [{"variant": "v000", "status": "ok", "values": {"retract_mm": 0.0, "travel_speed": 60.0, "seconds": 29.25, "delivered_mm3": 25.6027, "mass_error": 1.11022e-15, "ooze_pct": 5.3219, "threads": 6.0, "threads_bridged": 6.0, "threads_broke": 0.0, "thread_bridged_max_mm": 10.2998, "thread_len_total_mm": 61.793, "thread_len_max_mm": 10.2998, "thread_free_mm": 57.1464, "thread_vol_mm3": 1.29013, "thread_d_mean_um": 163.043, "thread_d_min_um": 125.731, "t_solidify_median_s": 5.95813, "energy_error": 2.04874e-11, "bond_median_ms": 24.9375, "spans": 2.0, "span_max_mm": 7.512, "sag_max_mm": 0.0676675, "sag_mean_mm": 0.0348856, "sag_first_mm": 0.00210364, "sag_last_mm": 0.0676675, "span_last_mm": 7.512, "on_floor": 2.0}, "files": {"gcode": "v000/v000.gcode", "log": "v000/deposit.log", "json": "v000/v000.deposit.json", "tile": "sheet/provenance/v000.png"}}, {"variant": "v001", "status": "ok", "values": {"retract_mm": 0.0, "travel_speed": 120.0, "seconds": 28.92, "delivered_mm3": 25.5757, "mass_error": 1.42109e-14, "ooze_pct": 4.09141, "threads": 6.0, "threads_bridged": 6.0, "threads_broke": 0.0, "thread_bridged_max_mm": 10.3006, "thread_len_total_mm": 61.7972, "thread_len_max_mm": 10.3006, "thread_free_mm": 57.5757, "thread_vol_mm3": 0.975739, "thread_d_mean_um": 141.787, "thread_d_min_um": 109.549, "t_solidify_median_s": 6.02544, "energy_error": 1.34689e-11, "bond_median_ms": 25.4423, "spans": 3.0, "span_max_mm": 8.61534, "sag_max_mm": 0.163894, "sag_mean_mm": 0.116148, "sag_first_mm": 0.0538677, "sag_last_mm": 0.163894, "span_last_mm": 8.61534, "on_floor": 2.0}, "files": {"gcode": "v001/v001.gcode", "log": "v001/deposit.log", "json": "v001/v001.deposit.json", "tile": "sheet/provenance/v001.png"}}, {"variant": "v002", "status": "ok", "values": {"retract_mm": 0.0, "travel_speed": 240.0, "seconds": 28.03, "delivered_mm3": 25.584, "mass_error": -4.55191e-15, "ooze_pct": 3.8906, "threads": 6.0, "threads_bridged": 6.0, "threads_broke": 0.0, "thread_bridged_max_mm": 10.3, "thread_len_total_mm": 61.7972, "thread_len_max_mm": 10.3, "thread_free_mm": 57.239, "thread_vol_mm3": 0.924801, "thread_d_mean_um": 138.037, "thread_d_min_um": 99.1119, "t_solidify_median_s": 6.04022, "energy_error": 1.10167e-11, "bond_median_ms": 26.807, "spans": 3.0, "span_max_mm": 8.51963, "sag_max_mm": 0.154245, "sag_mean_mm": 0.130866, "sag_first_mm": 0.100697, "sag_last_mm": 0.154245, "span_last_mm": 8.51963, "on_floor": 1.0}, "files": {"gcode": "v002/v002.gcode", "log": "v002/deposit.log", "json": "v002/v002.deposit.json", "tile": "sheet/provenance/v002.png"}}, {"variant": "v003", "status": "ok", "values": {"retract_mm": 0.5, "travel_speed": 60.0, "seconds": 30.89, "delivered_mm3": 25.5885, "mass_error": 5.55112e-15, "ooze_pct": 3.88517, "threads": 6.0, "threads_bridged": 6.0, "threads_broke": 0.0, "thread_bridged_max_mm": 10.2997, "thread_len_total_mm": 61.7976, "thread_len_max_mm": 10.2997, "thread_free_mm": 59.349, "thread_vol_mm3": 0.888362, "thread_d_mean_um": 135.29, "thread_d_min_um": 110.08, "t_solidify_median_s": 6.07567, "energy_error": 1.84592e-11, "bond_median_ms": 24.0601, "spans": 3.0, "span_max_mm": 9.10799, "sag_max_mm": 0.174205, "sag_mean_mm": 0.127471, "sag_first_mm": 0.0349799, "sag_last_mm": 0.174205, "span_last_mm": 8.91105, "on_floor": 2.0}, "files": {"gcode": "v003/v003.gcode", "log": "v003/deposit.log", "json": "v003/v003.deposit.json", "tile": "sheet/provenance/v003.png"}}, {"variant": "v004", "status": "ok", "values": {"retract_mm": 0.5, "travel_speed": 120.0, "seconds": 29.52, "delivered_mm3": 25.5906, "mass_error": -5.66214e-15, "ooze_pct": 2.98337, "threads": 6.0, "threads_bridged": 6.0, "threads_broke": 0.0, "thread_bridged_max_mm": 10.2997, "thread_len_total_mm": 61.7977, "thread_len_max_mm": 10.2997, "thread_free_mm": 58.957, "thread_vol_mm3": 0.657089, "thread_d_mean_um": 116.354, "thread_d_min_um": 90.7464, "t_solidify_median_s": 6.17863, "energy_error": 1.82494e-11, "bond_median_ms": 25.8945, "spans": 4.0, "span_max_mm": 9.10997, "sag_max_mm": 0.151898, "sag_mean_mm": 0.103912, "sag_first_mm": 0.0105887, "sag_last_mm": 0.123108, "span_last_mm": 8.31211, "on_floor": 2.0}, "files": {"gcode": "v004/v004.gcode", "log": "v004/deposit.log", "json": "v004/v004.deposit.json", "tile": "sheet/provenance/v004.png"}}, {"variant": "v005", "status": "ok", "values": {"retract_mm": 0.5, "travel_speed": 240.0, "seconds": 28.93, "delivered_mm3": 25.5917, "mass_error": 9.10383e-15, "ooze_pct": 2.84794, "threads": 6.0, "threads_bridged": 6.0, "threads_broke": 0.0, "thread_bridged_max_mm": 10.2997, "thread_len_total_mm": 61.7978, "thread_len_max_mm": 10.2997, "thread_free_mm": 58.8063, "thread_vol_mm3": 0.622516, "thread_d_mean_um": 113.251, "thread_d_min_um": 80.0808, "t_solidify_median_s": 6.16172, "energy_error": 2.10248e-11, "bond_median_ms": 25.658, "spans": 4.0, "span_max_mm": 9.1126, "sag_max_mm": 0.14693, "sag_mean_mm": 0.111718, "sag_first_mm": 0.0416249, "sag_last_mm": 0.127515, "span_last_mm": 8.60673, "on_floor": 1.0}, "files": {"gcode": "v005/v005.gcode", "log": "v005/deposit.log", "json": "v005/v005.deposit.json", "tile": "sheet/provenance/v005.png"}}, {"variant": "v006", "status": "ok", "values": {"retract_mm": 0.7, "travel_speed": 60.0, "seconds": 26.58, "delivered_mm3": 25.5982, "mass_error": 6.43929e-15, "ooze_pct": 0.401496, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "thread_bridged_max_mm": null, "thread_len_total_mm": null, "thread_len_max_mm": null, "thread_free_mm": null, "thread_vol_mm3": null, "thread_d_mean_um": null, "thread_d_min_um": null, "t_solidify_median_s": 7.18219, "energy_error": 2.69472e-11, "bond_median_ms": 26.4343, "spans": 0.0, "span_max_mm": null, "sag_max_mm": null, "sag_mean_mm": null, "sag_first_mm": null, "sag_last_mm": null, "span_last_mm": null, "on_floor": null}, "files": {"gcode": "v006/v006.gcode", "log": "v006/deposit.log", "json": "v006/v006.deposit.json", "tile": "sheet/provenance/v006.png"}}, {"variant": "v007", "status": "ok", "values": {"retract_mm": 0.7, "travel_speed": 120.0, "seconds": 26.04, "delivered_mm3": 25.5977, "mass_error": -2.88658e-15, "ooze_pct": 0.403655, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "thread_bridged_max_mm": null, "thread_len_total_mm": null, "thread_len_max_mm": null, "thread_free_mm": null, "thread_vol_mm3": null, "thread_d_mean_um": null, "thread_d_min_um": null, "t_solidify_median_s": 7.09771, "energy_error": 2.14442e-11, "bond_median_ms": 27.6054, "spans": 0.0, "span_max_mm": null, "sag_max_mm": null, "sag_mean_mm": null, "sag_first_mm": null, "sag_last_mm": null, "span_last_mm": null, "on_floor": null}, "files": {"gcode": "v007/v007.gcode", "log": "v007/deposit.log", "json": "v007/v007.deposit.json", "tile": "sheet/provenance/v007.png"}}, {"variant": "v008", "status": "ok", "values": {"retract_mm": 0.7, "travel_speed": 240.0, "seconds": 25.98, "delivered_mm3": 25.5909, "mass_error": 3.33067e-15, "ooze_pct": 0.40127, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "thread_bridged_max_mm": null, "thread_len_total_mm": null, "thread_len_max_mm": null, "thread_free_mm": null, "thread_vol_mm3": null, "thread_d_mean_um": null, "thread_d_min_um": null, "t_solidify_median_s": 7.08633, "energy_error": 1.76542e-12, "bond_median_ms": 28.5513, "spans": 0.0, "span_max_mm": null, "sag_max_mm": null, "sag_mean_mm": null, "sag_first_mm": null, "sag_last_mm": null, "span_last_mm": null, "on_floor": null}, "files": {"gcode": "v008/v008.gcode", "log": "v008/deposit.log", "json": "v008/v008.deposit.json", "tile": "sheet/provenance/v008.png"}}, {"variant": "v009", "status": "ok", "values": {"retract_mm": 0.85, "travel_speed": 60.0, "seconds": 26.71, "delivered_mm3": 25.5911, "mass_error": -4.66294e-15, "ooze_pct": 0.404417, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "thread_bridged_max_mm": null, "thread_len_total_mm": null, "thread_len_max_mm": null, "thread_free_mm": null, "thread_vol_mm3": null, "thread_d_mean_um": null, "thread_d_min_um": null, "t_solidify_median_s": 7.18513, "energy_error": -1.48674e-12, "bond_median_ms": 26.4703, "spans": 0.0, "span_max_mm": null, "sag_max_mm": null, "sag_mean_mm": null, "sag_first_mm": null, "sag_last_mm": null, "span_last_mm": null, "on_floor": null}, "files": {"gcode": "v009/v009.gcode", "log": "v009/deposit.log", "json": "v009/v009.deposit.json", "tile": "sheet/provenance/v009.png"}}, {"variant": "v010", "status": "ok", "values": {"retract_mm": 0.85, "travel_speed": 120.0, "seconds": 26.01, "delivered_mm3": 25.5933, "mass_error": -3.21965e-15, "ooze_pct": 0.404639, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "thread_bridged_max_mm": null, "thread_len_total_mm": null, "thread_len_max_mm": null, "thread_free_mm": null, "thread_vol_mm3": null, "thread_d_mean_um": null, "thread_d_min_um": null, "t_solidify_median_s": 7.09802, "energy_error": 3.74231e-11, "bond_median_ms": 27.254, "spans": 0.0, "span_max_mm": null, "sag_max_mm": null, "sag_mean_mm": null, "sag_first_mm": null, "sag_last_mm": null, "span_last_mm": null, "on_floor": null}, "files": {"gcode": "v010/v010.gcode", "log": "v010/deposit.log", "json": "v010/v010.deposit.json", "tile": "sheet/provenance/v010.png"}}, {"variant": "v011", "status": "ok", "values": {"retract_mm": 0.85, "travel_speed": 240.0, "seconds": 25.92, "delivered_mm3": 25.5756, "mass_error": 7.32747e-15, "ooze_pct": 0.40442, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "thread_bridged_max_mm": null, "thread_len_total_mm": null, "thread_len_max_mm": null, "thread_free_mm": null, "thread_vol_mm3": null, "thread_d_mean_um": null, "thread_d_min_um": null, "t_solidify_median_s": 7.09027, "energy_error": 1.65657e-12, "bond_median_ms": 26.9108, "spans": 0.0, "span_max_mm": null, "sag_max_mm": null, "sag_mean_mm": null, "sag_first_mm": null, "sag_last_mm": null, "span_last_mm": null, "on_floor": null}, "files": {"gcode": "v011/v011.gcode", "log": "v011/deposit.log", "json": "v011/v011.deposit.json", "tile": "sheet/provenance/v011.png"}}, {"variant": "v012", "status": "ok", "values": {"retract_mm": 1.0, "travel_speed": 60.0, "seconds": 26.76, "delivered_mm3": 25.5979, "mass_error": 7.54952e-15, "ooze_pct": 0.4015, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "thread_bridged_max_mm": null, "thread_len_total_mm": null, "thread_len_max_mm": null, "thread_free_mm": null, "thread_vol_mm3": null, "thread_d_mean_um": null, "thread_d_min_um": null, "t_solidify_median_s": 7.17689, "energy_error": 1.55283e-11, "bond_median_ms": 25.9625, "spans": 0.0, "span_max_mm": null, "sag_max_mm": null, "sag_mean_mm": null, "sag_first_mm": null, "sag_last_mm": null, "span_last_mm": null, "on_floor": null}, "files": {"gcode": "v012/v012.gcode", "log": "v012/deposit.log", "json": "v012/v012.deposit.json", "tile": "sheet/provenance/v012.png"}}, {"variant": "v013", "status": "ok", "values": {"retract_mm": 1.0, "travel_speed": 120.0, "seconds": 26.68, "delivered_mm3": 25.5976, "mass_error": 1.33227e-15, "ooze_pct": 0.403657, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "thread_bridged_max_mm": null, "thread_len_total_mm": null, "thread_len_max_mm": null, "thread_free_mm": null, "thread_vol_mm3": null, "thread_d_mean_um": null, "thread_d_min_um": null, "t_solidify_median_s": 7.11085, "energy_error": 2.825e-11, "bond_median_ms": 26.9505, "spans": 0.0, "span_max_mm": null, "sag_max_mm": null, "sag_mean_mm": null, "sag_first_mm": null, "sag_last_mm": null, "span_last_mm": null, "on_floor": null}, "files": {"gcode": "v013/v013.gcode", "log": "v013/deposit.log", "json": "v013/v013.deposit.json", "tile": "sheet/provenance/v013.png"}}, {"variant": "v014", "status": "ok", "values": {"retract_mm": 1.0, "travel_speed": 240.0, "seconds": 26.34, "delivered_mm3": 25.5909, "mass_error": 4.44089e-15, "ooze_pct": 0.40127, "threads": 0.0, "threads_bridged": 0.0, "threads_broke": 0.0, "thread_bridged_max_mm": null, "thread_len_total_mm": null, "thread_len_max_mm": null, "thread_free_mm": null, "thread_vol_mm3": null, "thread_d_mean_um": null, "thread_d_min_um": null, "t_solidify_median_s": 7.08662, "energy_error": 1.58438e-11, "bond_median_ms": 27.9856, "spans": 0.0, "span_max_mm": null, "sag_max_mm": null, "sag_mean_mm": null, "sag_first_mm": null, "sag_last_mm": null, "span_last_mm": null, "on_floor": null}, "files": {"gcode": "v014/v014.gcode", "log": "v014/deposit.log", "json": "v014/v014.deposit.json", "tile": "sheet/provenance/v014.png"}}], "bands": null, "search": null, "default_y": "sag_max_mm"}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const $ = (id) => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const isSearch = D.kind === "search";
+const css = (name) => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(name).trim();
+
+const ok = D.rows.filter((r) => r.status === "ok");
+const byVid = Object.fromEntries(D.rows.map((r) => [r.variant, r]));
+const val = (r, k) => (k === "__order" ? r.values.order : r.values[k]);
+const num = (v) => typeof v === "number" && isFinite(v);
+function fmt(v) {
+  if (v === null || v === undefined) return "-";
+  if (typeof v === "boolean") return v ? "yes" : "no";
+  if (typeof v !== "number") return String(v);
+  if (v === 0) return "0";
+  const a = Math.abs(v);
+  if (a >= 1e4 || a < 1e-3) return v.toExponential(2);
+  return String(Number(v.toPrecision(4)));
+}
+const unit = (k) => (D.units[k] ? ` [${D.units[k]}]` : "");
+const label = (k) => (k === "__order" ? "point order" : k + unit(k));
+
+// -- state --------------------------------------------------------------------------
+const params = D.params.filter((p) => new Set(ok.map((r) => r.values[p])).size > 1 || D.params.length === 1);
+const xChoices = [...params, ...(isSearch ? ["__order"] : []), ...D.metrics];
+const S = {
+  x: isSearch ? "__order" : params[0] || D.metrics[0],
+  y: D.default_y || D.metrics[0],
+  colour: null,
+  filters: {},
+  bands: true,
+  selected: isSearch && D.search.best ? D.search.best.variant : null,
+  sort: { key: null, dir: 1 },
+};
+function resetColour() {
+  const others = params.filter((p) => p !== S.x);
+  if (!others.includes(S.colour)) S.colour = isSearch ? null : others[0] || null;
+  for (const p of params) {
+    const vals = [...new Set(ok.map((r) => r.values[p]))].sort((a, b) => a - b);
+    if (p === S.x || p === S.colour || isSearch) delete S.filters[p];
+    else if (!(p in S.filters)) S.filters[p] = vals[0];
+  }
+}
+
+// -- header -------------------------------------------------------------------------
+function header() {
+  $("title").textContent = `${D.pattern}: ${D.kind === "search" ? "parameter search" : "sweep"} results`;
+  const bits = [`${D.rows.length} runs`, `material ${D.options.material}`, `machine ${D.options.machine}`];
+  if (params.length) bits.splice(1, 0, `over ${params.join(", ")}`);
+  const fx = Object.entries(D.fixed || {});
+  if (fx.length) bits.push("fixed " + fx.map(([k, v]) => `${k}=${fmt(v)}`).join(", "));
+  if (D.bands) bits.push(`${D.bands.scenarios.length} band scenarios per run`);
+  $("subtitle").textContent = bits.join(" · ");
+  const hero = $("hero");
+  if (isSearch && D.search.best) {
+    const s = D.search, start = byVid["e000"];
+    const tiles = [
+      [`${s.metric} at the start`, start ? fmt(start.values[s.metric]) : "-"],
+      [`best ${s.metric}`, fmt(s.best.objective)],
+      ["best at", Object.entries(s.best.params).map(([k, v]) => `${k}=${fmt(v)}`).join(", ")],
+      ["points run", `${s.points_run} (stopped: ${s.stop})`],
+    ];
+    for (const [l, v] of tiles) {
+      const d = document.createElement("div"); d.className = "stat";
+      const a = document.createElement("div"); a.className = "label"; a.textContent = l;
+      const b = document.createElement("div"); b.className = "value"; b.textContent = v;
+      d.append(a, b); hero.append(d);
+    }
+  }
+  const claims = [];
+  if (isSearch && D.search.claim) claims.push(D.search.claim);
+  if (D.bands && D.bands.claim) claims.push("Bands: " + D.bands.claim);
+  claims.push("Every number on this page is read from results.csv and the sweep's own JSON; " +
+    "none is computed here. They are deposit's readings of the model, not of a print.");
+  $("claim").textContent = claims.join(" ");
+}
+
+// -- controls -----------------------------------------------------------------------
+function select(name, options, value, onChange, labels) {
+  const l = document.createElement("label");
+  l.append(document.createTextNode(name));
+  const s = document.createElement("select");
+  for (const o of options) {
+    const e = document.createElement("option");
+    e.value = String(o); e.textContent = labels ? labels(o) : String(o);
+    if (String(o) === String(value)) e.selected = true;
+    s.append(e);
+  }
+  s.addEventListener("change", () => onChange(s.value));
+  l.append(s);
+  return l;
+}
+function controls() {
+  const c = $("controls"); c.replaceChildren();
+  c.append(select("Metric (y)", D.metrics, S.y, (v) => { S.y = v; draw(); table(); }, label));
+  c.append(select("Against (x)", xChoices, S.x, (v) => { S.x = v; resetColour(); controls(); draw(); }, label));
+  if (!isSearch) {
+    const others = params.filter((p) => p !== S.x);
+    if (others.length) {
+      c.append(select("One line per", ["", ...others], S.colour || "", (v) => {
+        S.colour = v || null; resetColour(); controls(); draw();
+      }, (o) => (o ? o : "(none)")));
+    }
+    for (const p of Object.keys(S.filters)) {
+      const vals = [...new Set(ok.map((r) => r.values[p]))].sort((a, b) => a - b);
+      c.append(select(`${p} =`, vals, S.filters[p], (v) => { S.filters[p] = Number(v); draw(); table(); }, fmt));
+    }
+  }
+  if (D.bands || ok.some((r) => Object.keys(r.values).some((k) => k.endsWith("_lo")))) {
+    const l = document.createElement("label"); l.className = "check";
+    const b = document.createElement("input"); b.type = "checkbox"; b.checked = S.bands;
+    b.addEventListener("change", () => { S.bands = b.checked; draw(); });
+    l.append(b, document.createTextNode("show bands"));
+    c.append(l);
+  }
+}
+
+// -- colour -------------------------------------------------------------------------
+function seriesColours(values) {
+  // Colour follows the value, from the full set of values, never the filtered subset.
+  const cat = [css("--s1"), css("--s2"), css("--s3")];
+  if (values.length <= 3) return new Map(values.map((v, i) => [v, cat[i]]));
+  const ramp = css("--ramp").split(",").map((s) => s.trim());
+  return new Map(values.map((v, i) => [v, ramp[Math.round((i * (ramp.length - 1)) / (values.length - 1))]]));
+}
+
+// -- scales -------------------------------------------------------------------------
+function niceTicks(lo, hi, n = 5) {
+  if (!(hi > lo)) { const d = Math.abs(lo) * 0.1 || 1; lo -= d; hi += d; }
+  const span = hi - lo, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => span / s <= n) || 10 * mag;
+  const t0 = Math.floor(lo / step) * step, ticks = [];
+  for (let t = t0; t <= hi + step * 1e-9; t += step) ticks.push(Number(t.toPrecision(12)));
+  if (ticks[ticks.length - 1] < hi) ticks.push(ticks[ticks.length - 1] + step);
+  return ticks;
+}
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.append(e);
+  return e;
+}
+
+// -- chart --------------------------------------------------------------------------
+let points = [];
+function visibleRows() {
+  return ok.filter((r) => Object.entries(S.filters).every(([p, v]) => r.values[p] === v));
+}
+function draw() {
+  const svg = $("chart"); const desc = $("chart-desc");
+  svg.querySelectorAll(":scope > :not(desc)").forEach((n) => n.remove());
+  const W = Math.max(360, $("chart-card").clientWidth - 32), H = Math.round(Math.min(460, W * 0.6));
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const m = { l: 64, r: 96, t: 12, b: 48 };
+  const rows = visibleRows().filter((r) => num(val(r, S.x)) && num(r.values[S.y]));
+  const lo = (r) => (S.bands && num(r.values[S.y + "_lo"]) ? r.values[S.y + "_lo"] : r.values[S.y]);
+  const hi = (r) => (S.bands && num(r.values[S.y + "_hi"]) ? r.values[S.y + "_hi"] : r.values[S.y]);
+  const legend = $("legend"); legend.replaceChildren();
+  if (!rows.length) {
+    el("text", { x: W / 2, y: H / 2, "text-anchor": "middle", class: "axis-title" }, svg).textContent =
+      `no run reports ${S.y} against ${label(S.x)}`;
+    desc.textContent = "No data for this choice."; points = []; bandNote(); return;
+  }
+  const xs = rows.map((r) => val(r, S.x));
+  const xt = niceTicks(Math.min(...xs), Math.max(...xs));
+  const yt = niceTicks(Math.min(...rows.map(lo)), Math.max(...rows.map(hi)));
+  const X = (v) => m.l + ((v - xt[0]) / (xt[xt.length - 1] - xt[0])) * (W - m.l - m.r);
+  const Y = (v) => H - m.b - ((v - yt[0]) / (yt[yt.length - 1] - yt[0])) * (H - m.t - m.b);
+  const g = el("g", {}, svg);
+  for (const t of yt) {
+    el("line", { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), stroke: css("--grid"), "stroke-width": 1 }, g);
+    el("text", { x: m.l - 8, y: Y(t) + 4, "text-anchor": "end", class: "tick" }, g).textContent = fmt(t);
+  }
+  el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: css("--axis"), "stroke-width": 1 }, g);
+  for (const t of xt) {
+    el("text", { x: X(t), y: H - m.b + 18, "text-anchor": "middle", class: "tick" }, g).textContent = fmt(t);
+  }
+  el("text", { x: (m.l + W - m.r) / 2, y: H - 8, "text-anchor": "middle", class: "axis-title" }, g).textContent = label(S.x);
+  el("text", { x: 14, y: (m.t + H - m.b) / 2, "text-anchor": "middle", class: "axis-title",
+    transform: `rotate(-90 14 ${(m.t + H - m.b) / 2})` }, g).textContent = label(S.y);
+
+  // Series: one per value of the colour-by parameter (explore); one for a search.
+  const colourBy = isSearch ? null : S.colour;
+  const allVals = colourBy ? [...new Set(ok.map((r) => r.values[colourBy]))].sort((a, b) => a - b) : [null];
+  const colours = colourBy ? seriesColours(allVals) : new Map([[null, css("--s1")]]);
+  const groups = new Map();
+  for (const r of rows) {
+    const k = colourBy ? r.values[colourBy] : null;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(r);
+  }
+  const lines = !isSearch && params.includes(S.x);
+  const surface = css("--surface");
+  points = [];
+  const ends = [];
+  let gi = 0;
+  for (const [k, rs] of groups) {
+    const col = colours.get(k);
+    rs.sort((a, b) => val(a, S.x) - val(b, S.x));
+    // Bands of different series at one x sit side by side, not on top of each other.
+    const dodge = groups.size > 1 && groups.size <= 6 ? (gi - (groups.size - 1) / 2) * 7 : 0;
+    gi += 1;
+    if (S.bands) {
+      for (const r of rs) {
+        if (hi(r) > lo(r)) {
+          const bx = X(val(r, S.x)) + dodge;
+          el("line", { x1: bx, x2: bx, y1: Y(lo(r)), y2: Y(hi(r)), stroke: col,
+            "stroke-width": 6, "stroke-linecap": "round", opacity: 0.22 }, g);
+        }
+      }
+    }
+    if (lines && rs.length > 1) {
+      el("path", { d: rs.map((r, i) => `${i ? "L" : "M"}${X(val(r, S.x))},${Y(r.values[S.y])}`).join(""),
+        fill: "none", stroke: col, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, g);
+      const last = rs[rs.length - 1];
+      ends.push({ y: Y(last.values[S.y]), x: X(val(last, S.x)), text: `${colourBy}=${fmt(k)}` });
+    }
+    for (const r of rs) {
+      const px = X(val(r, S.x)), py = Y(r.values[S.y]);
+      const infeasible = isSearch && r.values.feasible === false;
+      el("circle", { cx: px, cy: py, r: 4.5, fill: infeasible ? surface : col, stroke: infeasible ? col : surface,
+        "stroke-width": 2 }, g);
+      points.push({ r, px, py, col });
+    }
+  }
+  // Direct end labels for up to three series, only where they do not collide.
+  if (ends.length && ends.length <= 3) {
+    ends.sort((a, b) => a.y - b.y);
+    const clear = ends.every((e, i) => i === 0 || e.y - ends[i - 1].y >= 14);
+    if (clear) for (const e of ends) el("text", { x: e.x + 10, y: e.y + 4, class: "direct" }, g).textContent = e.text;
+  }
+  if (isSearch && S.x === "__order" && S.y === D.search.metric) {
+    // The best so far, point by point: the search's convergence.
+    const sign = D.search.sense === "max" ? -1 : 1;
+    const seq = [...rows].sort((a, b) => a.values.order - b.values.order);
+    let bestv = null, d = "";
+    for (const r of seq) {
+      if (r.values.feasible === false) continue;
+      const v = r.values[S.y];
+      const nb = bestv === null || sign * v < sign * bestv ? v : bestv;
+      d += bestv === null ? `M${X(r.values.order)},${Y(nb)}` : `H${X(r.values.order)}V${Y(nb)}`;
+      bestv = nb;
+    }
+    if (d) {
+      d += `H${X(seq[seq.length - 1].values.order)}`;
+      el("path", { d, fill: "none", stroke: css("--ink-3"), "stroke-width": 1.5 }, g);
+    }
+  }
+  if (isSearch && D.search.best) {
+    const b = points.find((p) => p.r.variant === D.search.best.variant);
+    if (b) {
+      el("circle", { cx: b.px, cy: b.py, r: 9, fill: "none", stroke: css("--ink"), "stroke-width": 1.5 }, g);
+      el("text", { x: b.px + 13, y: b.py - 8, class: "direct" }, g).textContent = "best";
+    }
+  }
+  const sel = points.find((p) => p.r.variant === S.selected);
+  if (sel) el("circle", { cx: sel.px, cy: sel.py, r: 7, fill: "none", stroke: css("--s1"), "stroke-width": 2 }, g);
+
+  // Legend: always for two or more series; a search names its marks.
+  if (colourBy && groups.size >= 1 && allVals.length >= 2) {
+    for (const v of allVals) {
+      const s = document.createElement("span");
+      const k = document.createElement("i"); k.className = lines ? "key" : "dotkey";
+      k.style.background = colours.get(v);
+      s.append(k, document.createTextNode(`${colourBy} = ${fmt(v)}${unit(colourBy)}`));
+      legend.append(s);
+    }
+  } else if (isSearch) {
+    const items = [["dotkey", css("--s1"), "a point run"], ["dotkey hollow", "", "breaks a constraint"],
+      ["dotkey hollow", "", "best (ringed)"]];
+    if (S.x === "__order" && S.y === D.search.metric) items.push(["key", css("--ink-3"), "best so far"]);
+    for (const [cls, colr, t] of items) {
+      if (t === "breaks a constraint" && !ok.some((r) => r.values.feasible === false)) continue;
+      const s = document.createElement("span"); const k = document.createElement("i");
+      k.className = cls; if (colr) k.style.background = colr;
+      if (t.startsWith("best")) k.style.borderColor = css("--ink");
+      s.append(k, document.createTextNode(t)); legend.append(s);
+    }
+  }
+  if (S.bands && rows.some((r) => hi(r) > lo(r))) {
+    const s = document.createElement("span"); const k = document.createElement("i");
+    k.className = "key"; k.style.height = "6px"; k.style.width = "6px"; k.style.background = css("--ink-3");
+    k.style.opacity = "0.4";
+    s.append(k, document.createTextNode("band: lowest to highest over the scenarios")); legend.append(s);
+  }
+  desc.textContent = `${label(S.y)} against ${label(S.x)}, ${rows.length} runs` +
+    (colourBy ? `, one line per ${colourBy}` : "") + ". The table below lists every value.";
+  bandNote();
+}
+
+// -- hover and selection ------------------------------------------------------------
+function nearest(ev) {
+  const svg = $("chart"); const pt = svg.createSVGPoint();
+  pt.x = ev.clientX; pt.y = ev.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  let best = null, d2 = 24 * 24;
+  for (const q of points) {
+    const d = (q.px - p.x) ** 2 + (q.py - p.y) ** 2;
+    if (d < d2) { d2 = d; best = q; }
+  }
+  return best;
+}
+function showTip(q, ev) {
+  const tip = $("tip");
+  if (!q) { tip.style.display = "none"; return; }
+  tip.replaceChildren();
+  const r = q.r, y = r.values[S.y];
+  const b = document.createElement("b"); b.textContent = `${fmt(y)}${unit(S.y)}`;
+  tip.append(b);
+  const lo = r.values[S.y + "_lo"], hi = r.values[S.y + "_hi"];
+  if (num(lo) && num(hi) && hi > lo) {
+    const s = document.createElement("div"); s.className = "muted"; s.textContent = `band ${fmt(lo)} to ${fmt(hi)}`;
+    tip.append(s);
+  }
+  const n = document.createElement("div"); n.className = "muted"; n.textContent = `${S.y}, ${r.variant}`;
+  tip.append(n);
+  for (const p of params) {
+    const row = document.createElement("div"); row.className = "row";
+    const a = document.createElement("span"); a.textContent = p;
+    const c = document.createElement("span"); c.textContent = fmt(r.values[p]) + unit(p);
+    row.append(a, c); tip.append(row);
+  }
+  const card = $("chart-card").getBoundingClientRect();
+  tip.style.display = "block";
+  let left = ev.clientX - card.left + 14, top = ev.clientY - card.top + 14;
+  if (left + tip.offsetWidth > card.width) left = ev.clientX - card.left - tip.offsetWidth - 14;
+  tip.style.left = left + "px"; tip.style.top = top + "px";
+}
+function select_(vid) { S.selected = vid; draw(); table(); detail(); }
+
+// -- bands note ---------------------------------------------------------------------
+function bandNote() {
+  const n = $("bandnote"); n.replaceChildren();
+  if (isSearch && D.search.beaten_under) {
+    const p = document.createElement("p");
+    p.textContent = D.search.beaten_under.length
+      ? `Bands: the best loses to ${D.search.beaten_under.length} other point(s) in some scenario:`
+      : `Bands: the best stays best among the points run in all ${D.search.scenarios.length} scenarios.`;
+    n.append(p);
+    if (D.search.beaten_under.length) {
+      const ul = document.createElement("ul");
+      for (const x of D.search.beaten_under.slice(0, 6)) {
+        const li = document.createElement("li"); li.textContent = `${x.variant} under ${x.scenarios.join(", ")}`;
+        ul.append(li);
+      }
+      n.append(ul);
+    }
+  }
+  if (isSearch && D.search.at_bound && Object.keys(D.search.at_bound).length) {
+    const p = document.createElement("p");
+    p.textContent = "The best is on the edge of the range searched (" +
+      Object.entries(D.search.at_bound).map(([k, v]) => `${k} at its ${v} end`).join(", ") +
+      "): the range stopped it there, not the metric.";
+    n.append(p);
+  }
+  if (!D.bands) return;
+  const o = D.bands.ordering[S.y];
+  const p = document.createElement("p");
+  if (!o) { p.textContent = `Bands: ${S.y} is not banded.`; n.append(p); return; }
+  p.textContent = `Bands, ${S.y}, over all ${ok.length} runs: the order of ${o.held} of ${o.pairs} pairs ` +
+    `holds in every one of ${D.bands.scenarios.length} scenarios` + (o.ties ? ` (${o.ties} pairs tied)` : "") + ".";
+  n.append(p);
+  const shown = new Set(points.map((q) => q.r.variant));
+  const flips = o.flips.filter((f) => shown.has(f.lower) && shown.has(f.higher));
+  const p2 = document.createElement("p");
+  p2.textContent = flips.length
+    ? `Among the ${shown.size} runs on the chart, ${flips.length} pair(s) swap order in some scenario:`
+    : `Among the ${shown.size} runs on the chart, every pair keeps its order in every scenario.`;
+  n.append(p2);
+  if (flips.length) {
+    const ul = document.createElement("ul");
+    const desc = (v) => `${v} (${params.map((q) => `${q}=${fmt(byVid[v].values[q])}`).join(", ")})`;
+    for (const f of flips.slice(0, 5)) {
+      const li = document.createElement("li");
+      li.textContent = `${desc(f.lower)} < ${desc(f.higher)}: swaps under ${f.scenarios.join(", ")}`;
+      ul.append(li);
+    }
+    if (flips.length > 5) {
+      const li = document.createElement("li"); li.textContent = `... ${flips.length - 5} more`; ul.append(li);
+    }
+    n.append(ul);
+  }
+}
+
+// -- detail -------------------------------------------------------------------------
+function detail() {
+  const d = $("detail"); d.replaceChildren();
+  const r = byVid[S.selected];
+  if (!r) { const h = document.createElement("h2"); h.textContent = "Select a run"; d.append(h); return; }
+  const h = document.createElement("h2");
+  h.textContent = r.variant + (isSearch && D.search.best && D.search.best.variant === r.variant ? " (best)" : "");
+  d.append(h);
+  if (r.status !== "ok") { const p = document.createElement("p"); p.className = "failed"; p.textContent = r.status; d.append(p); }
+  const section = (title, keys) => {
+    if (!keys.length) return;
+    const g = document.createElement("div"); g.className = "group"; g.textContent = title; d.append(g);
+    const dl = document.createElement("dl");
+    for (const k of keys) {
+      const dt = document.createElement("dt"); dt.textContent = label(k);
+      const dd = document.createElement("dd");
+      const v = r.values[k], lo = r.values[k + "_lo"], hi = r.values[k + "_hi"];
+      dd.textContent = fmt(v);
+      if (num(lo) && num(hi) && hi > lo) {
+        const s = document.createElement("span"); s.className = "band"; s.textContent = `  [${fmt(lo)}..${fmt(hi)}]`;
+        dd.append(s);
+      }
+      dl.append(dt, dd);
+    }
+    d.append(dl);
+  };
+  section("Settings", params);
+  section("Metrics", D.metrics.filter((k) => r.values[k] !== null && r.values[k] !== undefined));
+  const f = r.files, links = document.createElement("div"); links.className = "files";
+  for (const [k, t] of [["gcode", "G-code"], ["log", "deposit log"], ["json", "deposit.json"]]) {
+    if (!f[k]) continue;
+    const a = document.createElement("a"); a.href = f[k]; a.textContent = t; links.append(a);
+  }
+  if (links.childNodes.length) d.append(links);
+  if (f.tile) { const img = document.createElement("img"); img.src = f.tile; img.alt = `render of ${r.variant}`; d.append(img); }
+}
+
+// -- table --------------------------------------------------------------------------
+const SHOWN = ["sag_first_mm", "sag_max_mm", "on_floor", "bond_median_ms", "threads", "thread_len_max_mm", "ooze_pct", "seconds"];
+function table() {
+  const t = $("table"); t.replaceChildren();
+  const cols = ["variant", ...(isSearch ? ["order"] : []), ...params,
+    ...[S.y, ...SHOWN.filter((m) => m !== S.y)].filter((m) => D.metrics.includes(m)), "status"];
+  const thead = document.createElement("thead"), tr = document.createElement("tr");
+  for (const c of cols) {
+    const th = document.createElement("th"); const b = document.createElement("button");
+    b.textContent = c + (S.sort.key === c ? (S.sort.dir > 0 ? " ▲" : " ▼") : "");
+    b.addEventListener("click", () => { S.sort = { key: c, dir: S.sort.key === c ? -S.sort.dir : 1 }; table(); });
+    th.append(b); th.setAttribute("aria-sort", S.sort.key === c ? (S.sort.dir > 0 ? "ascending" : "descending") : "none");
+    tr.append(th);
+  }
+  thead.append(tr); t.append(thead);
+  const get = (r, c) => (c === "variant" ? r.variant : c === "status" ? r.status : r.values[c]);
+  const rows = [...D.rows];
+  if (S.sort.key) {
+    rows.sort((a, b) => {
+      const x = get(a, S.sort.key), y = get(b, S.sort.key);
+      if (x === y) return 0; if (x === null || x === undefined) return 1; if (y === null || y === undefined) return -1;
+      return (x < y ? -1 : 1) * S.sort.dir;
+    });
+  }
+  const tb = document.createElement("tbody");
+  for (const r of rows) {
+    const row = document.createElement("tr"); row.tabIndex = 0;
+    if (r.variant === S.selected) row.className = "sel";
+    for (const c of cols) {
+      const td = document.createElement("td");
+      if (c === "status") {
+        td.textContent = r.status === "ok" ? "ok" : "failed";
+        if (r.status !== "ok") { td.className = "failed"; td.title = r.status; }
+      } else {
+        td.textContent = fmt(get(r, c));
+        const lo = r.values[c + "_lo"], hi = r.values[c + "_hi"];
+        if (c === S.y && num(lo) && num(hi) && hi > lo) {
+          const s = document.createElement("span"); s.className = "band"; s.textContent = ` [${fmt(lo)}..${fmt(hi)}]`;
+          td.append(s);
+        }
+      }
+      row.append(td);
+    }
+    row.addEventListener("click", () => select_(r.variant));
+    row.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select_(r.variant); } });
+    tb.append(row);
+  }
+  t.append(tb);
+}
+
+// -- go -----------------------------------------------------------------------------
+resetColour(); header(); controls(); draw(); table(); detail();
+const svg = $("chart");
+svg.addEventListener("pointermove", (e) => showTip(nearest(e), e));
+svg.addEventListener("pointerleave", () => showTip(null));
+svg.addEventListener("click", (e) => { const q = nearest(e); if (q) select_(q.r.variant); });
+window.addEventListener("resize", () => draw());
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => draw());
+</script>
+</body>
+</html>

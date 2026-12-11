@@ -1,0 +1,13 @@
+  T at +0.00 s:   25.0 ..  195.6 C, 64.9% of segments above T_solid -> out\page\sweep-strings-cliff\v004\v004.T+0.00s.ply
+  bond: 2449 interfaces, tau_eq 0.1 .. 256.2 ms (area-weighted median 25.9 ms) -> out\page\sweep-strings-cliff\v004\v004.bond.ply
+  thermal: 10536 nodes, 2533 steps, energy balance +1.8e-11, median t_solidify 6.18 s
+  sag: 4 spans (4 of 1 mm or more), 0 dangling, mass error after sag +0.0e+00; booked for later layers vs drawn: max 0.001 mm, median 0.000 mm
+      6.12 mm   travel: delta 0.065 mm (wlf 0.067), drawn 0.011 mm - on the floor
+      8.70 mm   travel: delta 0.136 mm (wlf 0.137), drawn 0.130 mm - on the floor
+      9.11 mm   travel: delta 0.152 mm (wlf 0.152), drawn 0.152 mm
+      8.31 mm   travel: delta 0.123 mm (wlf 0.125), drawn 0.123 mm
+v004: 13 strands, 6221 sections
+  delivered 25.5906 mm^3, represented 25.2803 mm^3, stationary 0.3104 mm^3
+  mass error -0.000%   ooze 3.0% of delivered at the nozzle, 3.0% of the geometry landed on a travel
+  threads 6 (>= 0.5 mm), 61.80 mm in all, longest 10.30 mm, mean diameter 116 um, thinnest 91 um
+  mesh 199098 verts, 398144 tris -> out\page\sweep-strings-cliff\v004\v004.ply

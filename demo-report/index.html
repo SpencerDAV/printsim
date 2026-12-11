@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo Report</title>
+<meta name="claude:search" content="A short illustrated lesson on optimizing a 3D print, using a simulated 60 mm soccer-ball pendant as the example. It opens with a 3D model of the print you can turn and zoom, then walks through four things to check: stringing, overhangs, which side faces the bed and supports, and two-colour printing by swapping filament at a layer. Styled like a precision instrument in grey, black and orange.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f6f6f7,#1d1e21);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#55585e,#9a9ea6);--line:light-dark(#c9cbcf,#33353a);--acc:#ff4f00;--stage:light-dark(#d9dbdf,#0c0d0f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+main,header,nav,footer{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding-top:36px;padding-bottom:20px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:500;margin:0 0 12px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:500;margin:0 0 14px}
+h3{font-size:18px;font-weight:600;margin:0 0 6px}
+p{margin:0 0 14px;max-width:70ch}
+.lead{font-size:18px;max-width:62ch}
+.sub{color:var(--mute);font-size:15px;margin:0 0 8px}
+.back{color:var(--ink);text-decoration:none;font-weight:500;display:inline-block;padding:10px 0}
+.back:hover,.back:focus-visible{color:var(--acc)}
+nav{display:flex;gap:6px;padding-bottom:16px;white-space:nowrap}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:10px 14px;border:1px solid var(--line);border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover,nav a:focus-visible{border-color:var(--acc);outline:none}
+@media(min-width:900px){nav{position:sticky;top:0;background:var(--bg);z-index:5;padding-top:10px}}
+.stage{position:relative;background:var(--stage);height:clamp(360px,58vh,640px);width:100%;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.load{position:absolute;inset:0;display:grid;place-content:center;gap:10px;text-align:center;color:var(--mute);font-size:14px}
+.bar{width:min(320px,70vw);height:4px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--acc)}
+.tools{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px}
+.tools button{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:0 14px;min-height:44px;cursor:pointer}
+.tools button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.tools button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cap{max-width:1240px;margin:0 auto;padding:10px 20px 0;color:var(--mute);font-size:14px}
+section{padding:44px 0 8px;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+figure{margin:8px 0 22px}
+figure img{display:block;width:100%;height:auto;background:var(--stage)}
+figcaption{color:var(--mute);font-size:14px;padding-top:8px;max-width:70ch}
+.rows{display:grid;gap:10px;margin:10px 0 22px;max-width:760px}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:15px}
+.row .t{height:22px;background:var(--line)}
+.row .t i{display:block;height:100%;background:var(--ink)}
+.row.best .t i{background:var(--acc)}
+.row .v{text-align:end;font-variant-numeric:tabular-nums;font-weight:600}
+.layers{display:flex;height:56px;margin:14px 0 6px;border:1px solid var(--line)}
+.layers div{display:grid;place-content:center;font-size:13px;text-align:center;padding:0 4px;line-height:1.2}
+.lb{background:#18181a;color:#eee}.lw{background:#f2f1ec;color:#18181a}
+.scale{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums;margin-bottom:20px}
+footer{padding:28px 20px 48px;color:var(--mute);font-size:14px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 4em}.row .t{grid-column:1/-1;grid-row:2}.scale{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+<p class="sub"><a class="back" href="../">&larr; PrintSim</a> · Demo Report · a 60 mm soccer-ball pendant in PETG plastic</p>
+<h1>Demo Report: four things to check before you hit print</h1>
+<p class="lead">This pendant was sliced, then simulated layer by layer instead of printed. The simulation shows what a real printer would do with the file, so each problem below can be found and fixed before any plastic is used.</p>
+</header>
+
+<div class="stage" id="stage">
+<canvas id="cv" aria-label="3D model of the simulated print. Drag to turn, scroll or pinch to zoom."></canvas>
+<div class="load" id="load"><span id="lt">Loading the simulated print…</span><div class="bar"><i id="lb"></i></div></div>
+<div class="tools" id="tools" hidden>
+<button id="v-angle" type="button">Angle</button>
+<button id="v-top" type="button">Top</button>
+<button id="v-side" type="button">Side</button>
+<button id="spin" type="button" aria-pressed="false">Turn</button>
+</div>
+</div>
+<p class="cap">The simulated print, after fixing the stringing. Drag to turn it, scroll or pinch to zoom. Every ridge you see is one line of melted plastic. The thin black walls along the bottom are supports, which get snapped off after printing.</p>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#part">The part</a><a href="#strings">1. Strings</a><a href="#overhangs">2. Overhangs</a><a href="#supports">3. Which side down</a><a href="#colour">4. Two colours</a>
+</nav>
+
+<main>
+<section id="part">
+<h2>The part: 60 mm across, 38 layers, about 41 minutes</h2>
+<p>A printer builds this pendant as 38 flat layers, each 0.2 mm thick, from about 10 g of PETG. The simulated print comes out within 0.15 mm of the design. The one difference is height: 7.55 mm in the design becomes 7.6 mm, because a printer can only stop on a whole layer.</p>
+</section>
+
+<section id="strings">
+<h2>1. Strings: stop the nozzle dripping when it moves</h2>
+<p>Melted plastic keeps oozing from the nozzle even when the printer isn't drawing. When the nozzle jumps to a new spot, that ooze stretches into thin hairs called strings. This file only pulled the plastic back on long jumps, so the short jumps on the top layers left about 1,190 strings.</p>
+<p><b>The fix:</b> turn on retraction for every move. The printer pulls the plastic back slightly before each jump, so there is nothing left to drip.</p>
+<div class="rows" aria-label="Strings in the top 8 layers, three ways">
+<div class="row"><span>As sliced</span><div class="t"><i style="width:100%"></i></div><span class="v">978</span></div>
+<div class="row"><span>Zig-zag top fill</span><div class="t"><i style="width:3.1%"></i></div><span class="v">30</span></div>
+<div class="row best"><span>Retract every move</span><div class="t"><i style="width:0"></i></div><span class="v">0</span></div>
+</div>
+<figure>
+<img src="img/strings.jpg" alt="Top layers simulated three ways: as sliced with 978 strings, retract on every move with 0, zig-zag top fill with 30" width="1680" height="403" loading="lazy">
+<figcaption>The top 8 layers, simulated three ways. The dotted lines inside each outline on the left are strings. Drawing the top in one continuous zig-zag (right) also helps, because the nozzle jumps less.</figcaption>
+</figure>
+</section>
+
+<section id="overhangs">
+<h2>2. Overhangs: plastic can't be printed onto air</h2>
+<p>Each layer has to sit on the layer below it. A part can lean outward a little each layer, up to about 45°, but anything that sticks straight out over empty space droops. That's called an overhang.</p>
+<p>On this pendant, the disc's top edge is rounded, but the four black side panels reach all the way to the edge. Their first layer hangs 2 mm out past the curve with nothing under it.</p>
+<p><b>The fix:</b> change the design so each raised piece sits fully on the layer below. Either keep the panels inside the flat top, or make the disc's edge square where the panels are.</p>
+<figure>
+<img src="img/side.jpg" alt="Side view of the simulated pendant: the black side panels stick out past the white disc's rounded top edge" width="1400" height="1008" loading="lazy">
+<figcaption>Side view: each black panel sticks out past the white disc's rounded edge. That ledge is printed over air.</figcaption>
+</figure>
+</section>
+
+<section id="supports">
+<h2>3. Which side goes down decides how much support you need</h2>
+<p>The face touching the print bed should be as flat as possible. This pendant has raised details on both sides, so whichever side goes down, the disc rests on a few small bumps. The slicer has to fill the space under the rest of it with supports: thin temporary walls that hold the part up.</p>
+<p>Supports cost extra plastic and time. They also leave a rough surface where they touched, and have to be pried off afterwards. Here they make up about 8% of everything printed.</p>
+<p><b>The fix:</b> choose the side to print on before slicing. If neither side is flat, a common trick is to split the part into two halves, print each flat side down, and glue them together.</p>
+<p><b>Tip:</b> always scroll through the slicer's layer preview. Here it would show some supports starting in mid-air, where they can't hold anything up.</p>
+</section>
+
+<section id="colour">
+<h2>4. Two colours from one nozzle: change filament at a layer</h2>
+<p>This design splits neatly by height, so a printer with a single nozzle can make it black and white. Pause at the right layer, swap the filament, and carry on.</p>
+<div class="layers" role="img" aria-label="Layer bands: black from 0.2 to 1.4 mm, white from 1.6 to 6.0 mm, black from 6.2 to 7.6 mm">
+<div class="lb" style="flex:1.4">Back details</div>
+<div class="lw" style="flex:4.6">Disc</div>
+<div class="lb" style="flex:1.6">Panels</div>
+</div>
+<div class="scale"><span>0 mm</span><span>swap at 1.6 mm</span><span>swap at 6.2 mm</span><span>7.6 mm</span></div>
+<p>Most slicers have a "change colour at layer" option for this. One thing to watch: this slicer leaves a hairline gap between each panel's outline and its fill. In one colour you'd never notice, but here the white underneath shows through. Increasing the fill overlap closes it.</p>
+</section>
+</main>
+<footer>Simulated with PrintSim, 11 December 2026. Nothing here was physically printed.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const files = [['model/c0.txt', 1846600], ['model/c1.txt', 1346280], ['model/c2.txt', 1915544], ['model/c3.txt', 2367928]];
+const total = files.reduce((s, f) => s + f[1], 0);
+const got = files.map(() => 0);
+const stage = document.getElementById('stage'), cv = document.getElementById('cv');
+const lt = document.getElementById('lt'), lb = document.getElementById('lb');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+async function load(i) {
+  const r = await fetch(files[i][0]);
+  if (!r.ok) throw new Error(files[i][0] + ' ' + r.status);
+  const rd = r.body.getReader(), parts = [];
+  for (;;) {
+    const { done, value } = await rd.read();
+    if (done) break;
+    parts.push(value); got[i] += value.length;
+    const sum = got.reduce((a, b) => a + b, 0);
+    lb.style.width = Math.min(100, 100 * sum / total) + '%';
+    lt.textContent = `Loading the simulated print… ${(sum / 1048576).toFixed(1)} of ${(total / 1048576).toFixed(1)} MB`;
+  }
+  const txt = new Uint8Array(got[i]);
+  let o = 0; for (const p of parts) { txt.set(p, o); o += p.length; }
+  const s = atob(new TextDecoder().decode(txt).trim()); // the model ships as base64 text
+  const bin = new Uint8Array(s.length);
+  for (let k = 0; k < s.length; k++) bin[k] = s.charCodeAt(k);
+  return bin.buffer;
+}
+
+function parse(buf) {
+  const out = []; const dv = new DataView(buf); let o = 0;
+  for (let g = 0; g < 2; g++) {
+    const nv = dv.getUint32(o, true), nt = dv.getUint32(o + 4, true); o += 8;
+    const q = new Int16Array(buf.slice(o, o + nv * 6)); o += nv * 6;
+    const idx = new Uint32Array(buf.slice(o, o + nt * 12)); o += nt * 12;
+    const pos = new Float32Array(nv * 3);
+    for (let k = 0; k < nv * 3; k++) pos[k] = q[k] * 0.002;
+    out.push({ pos, idx });
+  }
+  return out;
+}
+
+if (!window.THREE) {
+  lt.textContent = 'The 3D viewer could not load in this browser.';
+} else {
+  const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(30, 1, 1, 2000);
+  const controls = new THREE.OrbitControls(cam, cv);
+  controls.enableDamping = true;
+  controls.maxPolarAngle = Math.PI / 2 - 0.04;
+  controls.minDistance = 18; controls.maxDistance = 400;
+  controls.target.set(0, 3.8, 0);
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x50525a, 0.5));
+  const key = new THREE.DirectionalLight(0xffffff, 0.75); key.position.set(-60, 110, 80); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffffff, 0.35); rim.position.set(90, 40, -70); scene.add(rim);
+
+  const bed = new THREE.Mesh(new THREE.CircleGeometry(160, 64), new THREE.MeshStandardMaterial({ color: new THREE.Color(0x2a2c30).convertSRGBToLinear(), roughness: 0.6 }));
+  bed.rotation.x = -Math.PI / 2; bed.position.y = -0.01; scene.add(bed);
+
+  const mats = [
+    new THREE.MeshStandardMaterial({ color: new THREE.Color(0xf0efea).convertSRGBToLinear(), roughness: 0.42, metalness: 0 }),
+    new THREE.MeshStandardMaterial({ color: new THREE.Color(0x1b1b1e).convertSRGBToLinear(), roughness: 0.38, metalness: 0 })
+  ];
+  const part = new THREE.Group();
+  part.rotation.x = -Math.PI / 2; // model z-up to the viewer's y-up
+  part.position.y = 4.0 * 1;      // stored about z = 4 mm
+  scene.add(part);
+
+  function setBg() { scene.background = new THREE.Color(getComputedStyle(stage).backgroundColor || '#d9dbdf').convertSRGBToLinear(); }
+  setBg();
+  new MutationObserver(setBg).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setBg);
+
+  const views = {
+    angle: [52, 58, 78],
+    top: [0, 118, 0.01],
+    side: [0, 14, 105]
+  };
+  function view(n) { cam.position.set(...views[n]); controls.target.set(0, 3.8, 0); controls.update(); }
+  view('angle');
+
+  function size() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h, false); cam.aspect = w / h;
+    cam.fov = w < h ? 44 : 30; cam.updateProjectionMatrix();
+  }
+  const ro = new ResizeObserver(size); ro.observe(stage); size();
+
+  let spinning = !still;
+  const spinBtn = document.getElementById('spin');
+  function setSpin(on) { spinning = on; controls.autoRotate = on; controls.autoRotateSpeed = 0.8; spinBtn.setAttribute('aria-pressed', String(on)); }
+  setSpin(spinning);
+  controls.addEventListener('start', () => setSpin(false));
+  spinBtn.addEventListener('click', () => setSpin(!spinning));
+  document.getElementById('v-angle').addEventListener('click', () => view('angle'));
+  document.getElementById('v-top').addEventListener('click', () => view('top'));
+  document.getElementById('v-side').addEventListener('click', () => view('side'));
+
+  let shown = true;
+  const io = new IntersectionObserver(e => { shown = e[0].isIntersecting; }); io.observe(stage);
+  (function tick() { requestAnimationFrame(tick); if (!shown) return; controls.update(); renderer.render(scene, cam); })();
+
+  Promise.all(files.map((f, i) => load(i))).then(bufs => {
+    for (const b of bufs) {
+      parse(b).forEach((g, k) => {
+        if (!g.idx.length) return;
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(g.pos, 3));
+        geo.setIndex(new THREE.BufferAttribute(g.idx, 1));
+        geo.translate(0, 0, 0);
+        geo.computeVertexNormals();
+        part.add(new THREE.Mesh(geo, mats[k]));
+      });
+    }
+    document.getElementById('load').hidden = true;
+    document.getElementById('tools').hidden = false;
+  }).catch(err => { lt.textContent = 'The model could not load: ' + err.message; });
+}
+}
+</script>
+</body>
+</html>
