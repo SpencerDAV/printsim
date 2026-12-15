@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en" class="nojs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrintSim: methods</title>
+<meta name="description" content="How the PrintSim simulation works, what it has been checked against, how settings are searched, how uncertainty is handled, and what it cannot tell you.">
+<link rel="icon" href="assets/favicon.svg">
+<style>
+/* ============================================================================
+   PrintSim landing page. The system this implements is docs/design-system.md;
+   read that before changing anything here. In short: two columns (the argument
+   and a rail of limits), five colours that each mean one check, one texture
+   that is layer lines, and section boundaries that are real printed strips.
+   ========================================================================= */
+
+/* --- 1. tokens ----------------------------------------------------------- */
+:root{
+  --surface:#1a1a19; --surface-2:#211f1e; --ink:#e8e7e1; --ink-mute:#8f8e86;
+  --rule:#34332f; --band:#9a9a92; --ok:#58c08a; --warn:#ff9a3c;
+  --sag:#ff7a3c; --thread:#78c8ff; --bond:#ff5aa0; --soft:#ffd750; --ooze:#b4b4b4;
+  --accent:var(--thread);
+  --serif:ui-serif,Georgia,"Iowan Old Style","Times New Roman",serif;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  /* one 4px scale, used everywhere; nothing off it */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --s7:48px; --s8:64px; --s9:96px; --s10:128px;
+  --col:1200px; --wide:1440px; --rail:26ch;
+  --r-ctl:7px; --r-panel:9px;
+  /* the page's one texture: layer lines at a 6px pitch */
+  --layers:repeating-linear-gradient(to bottom,
+    color-mix(in srgb,var(--ink) 9%,transparent) 0 1px, transparent 1px 6px);
+}
+html[data-theme="light"]{
+  --surface:#fcfcfb; --surface-2:#f2f1ec; --ink:#24241f; --ink-mute:#6f6f6a;
+  --rule:#dedcd4; --band:#7a7a72; --ok:#2f8f5b; --warn:#c4661a;
+  --sag:#c4531a; --thread:#1d6ea8; --bond:#b31f63; --soft:#7d6000; --ooze:#6f6f6a;
+}
+
+/* --- 2. base ------------------------------------------------------------- */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--surface);color:var(--ink);
+  font:400 17px/1.62 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.012em;line-height:1.14;margin:0}
+h1{font-size:clamp(34px,5.2vw,56px)}
+@media (max-width:700px){h1 br{display:none}}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:var(--s3)}
+h3{font-size:19px;line-height:1.3;margin-bottom:var(--s2)}
+p{margin:0 0 var(--s4);max-width:62ch}
+.wrap > ul{max-width:62ch;margin:0 0 var(--s5);padding-left:1.2em}
+.wrap > ul li{margin-bottom:var(--s3)}
+.wrap > ul b{color:var(--ink);font-weight:600}
+.lede{font-size:clamp(18px,2vw,21px);max-width:60ch}
+.mute{color:var(--ink-mute)}
+.small{font-size:14.5px;line-height:1.55}
+.eyebrow{font:600 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-mute);margin:0 0 var(--s4)}
+a{color:var(--accent)}
+code,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+pre{background:var(--surface-2);border:1px solid var(--rule);border-radius:var(--r-ctl);
+  padding:var(--s3) 15px;overflow-x:auto;font:13.5px/1.5 var(--mono);margin:0 0 10px}
+img{max-width:100%;height:auto;display:block}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--ink-mute);margin-top:var(--s3);max-width:70ch}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* --- 3. the grid: the argument, and a rail of limits --------------------- */
+.wrap{max-width:var(--col);margin:0 auto;padding:0 var(--s7)}
+.wide{max-width:var(--wide);margin:0 auto;padding:0 var(--s7)}
+section{padding:var(--s9) 0}
+/* A row is one block of argument plus the limits that qualify it. The rail is
+   never dropped at narrow widths -- it becomes a ruled note under its block,
+   because what the model does not know is not an optional part of the page. */
+.row{display:grid;grid-template-columns:minmax(0,1fr) var(--rail);gap:var(--s6);
+  align-items:start}
+.row > .rail{font:13px/1.5 var(--mono);color:var(--ink-mute);
+  border-left:1px solid var(--rule);padding-left:var(--s4)}
+.rail p{margin:0 0 10px;max-width:none}
+.rail p:last-child{margin-bottom:0}
+.rail b,.rail strong{color:var(--ink);font-weight:600}
+@media (max-width:1000px){
+  /* stacked, the rail would otherwise run the full column at 13px mono, which is a
+     100-character measure; hold it to the same measure it has as a column */
+  .row{grid-template-columns:minmax(0,1fr);gap:var(--s5)}
+  .row > .rail{max-width:62ch}
+}
+@media (max-width:700px){.wrap,.wide{padding:0 var(--s5)}section{padding:var(--s7) 0}}
+
+/* --- 4. friezes and the layer rule --------------------------------------- */
+/* A section boundary is a strip of printed material, repeated across the
+   viewport: a real deposit, rendered dead-on and cropped to its own box so the
+   repeat has no seam. Each one shows the phenomenon its section is about. */
+.frieze{height:96px;background-repeat:repeat-x;background-position:center;
+  background-size:auto 100%;border-top:1px solid var(--rule);
+  border-bottom:1px solid var(--rule);opacity:.92}
+html[data-theme="light"] .frieze{opacity:.8}
+@media (max-width:700px){.frieze{height:64px}}
+.lrule{height:6px;background:var(--layers);border-top:1px solid var(--rule);
+  border-bottom:1px solid var(--rule)}
+
+/* --- 5. header ----------------------------------------------------------- */
+header.bar{position:sticky;top:0;z-index:20;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.bar .wrap{display:flex;align-items:center;gap:var(--s3);padding-top:var(--s3);
+  padding-bottom:var(--s3)}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-size:18px;
+  font-weight:600}
+.brand svg{width:21px;height:21px}
+.bar nav{margin-left:auto;display:flex;gap:20px;font-size:14.5px}
+.bar nav a{color:var(--ink-mute);text-decoration:none}
+.bar nav a:hover{color:var(--ink)}
+button.theme{background:none;border:1px solid var(--rule);color:var(--ink-mute);
+  border-radius:6px;padding:5px 10px;font:13px var(--mono);cursor:pointer}
+button.theme:hover{color:var(--ink)}
+html.nojs button.theme{display:none}
+@media (max-width:860px){.bar nav{display:none}}
+
+/* --- 6. hero ------------------------------------------------------------- */
+.hero{padding-top:var(--s7);background:var(--layers) top/100% 36px no-repeat}
+.hero .lede{margin-top:var(--s4)}
+.herofig{display:grid;grid-template-columns:1.05fr .95fr;gap:var(--s5);align-items:start;
+  margin:var(--s6) 0 var(--s5)}
+.shot{position:relative;border:1px solid var(--rule);border-radius:var(--r-panel);
+  overflow:hidden;background:var(--surface-2)}
+.shot img{width:100%}
+.mk{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
+  border:2px solid currentColor;background:color-mix(in srgb,currentColor 18%,transparent);
+  padding:0;cursor:pointer;transition:transform .12s ease;display:grid;place-items:center;
+  font:600 11px var(--mono);color:var(--ooze)}
+.mk b{color:var(--ink);font-weight:600}
+.mk:hover,.mk.on{transform:scale(1.34)}
+.mk.sag{color:var(--sag)}.mk.thread{color:var(--thread)}.mk.bond{color:var(--bond)}
+.mk.soft{color:var(--soft)}.mk.ooze{color:var(--ooze)}
+.report{border:1px solid var(--rule);border-radius:var(--r-panel);background:var(--surface-2);
+  overflow:hidden}
+.report .rhead{padding:var(--s3) var(--s4);border-bottom:1px solid var(--rule);
+  font:13px var(--mono);color:var(--ink-mute);display:flex;justify-content:space-between;
+  gap:10px;flex-wrap:wrap}
+.report ol{list-style:none;margin:0;padding:var(--s1) 0;max-height:430px;overflow-y:auto}
+.report li{display:grid;grid-template-columns:10px 50px 26px 1fr;gap:10px;align-items:start;
+  padding:var(--s2) var(--s4);font-size:14px}
+.report li:hover,.report li.on{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.report .dot{width:10px;height:10px;border-radius:2px;align-self:start;margin-top:5px}
+.report .k{font:600 12.5px var(--mono)}
+.report .l{font:12.5px var(--mono);color:var(--ink-mute)}
+.report .t{line-height:1.42}
+.report li.note .k{opacity:.7}
+.report .rfoot{padding:11px var(--s4);border-top:1px solid var(--rule);font-size:13px;
+  color:var(--ink-mute)}
+.report .kinds{list-style:none;margin:0;padding:var(--s2) 0}
+.report .kinds li{display:grid;grid-template-columns:28px 54px 1fr;gap:10px;align-items:baseline;
+  padding:9px var(--s4)}
+.report .kinds b{font:600 17px var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.report .kinds .g{font-size:14px;color:var(--ink-mute);line-height:1.4}
+.report details.all{border-top:1px solid var(--rule)}
+.report details.all > summary{padding:11px var(--s4);font:13px var(--mono);
+  color:var(--ink-mute);cursor:pointer}
+.report details.all > summary:hover{color:var(--ink)}
+.report details.all[open] > summary{border-bottom:1px solid var(--rule)}
+.herocta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s5);margin:var(--s5) 0 0}
+.cta{min-height:44px}
+a.ghost{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule);padding:4px 0}
+a.ghost:hover{border-color:var(--ink)}
+.steps{list-style:none;margin:var(--s6) 0 0;padding:0;display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s5);counter-reset:st}
+.steps li{counter-increment:st;border-top:2px solid var(--ink);padding-top:var(--s4)}
+.steps li::before{content:counter(st);display:block;font:600 34px/1 var(--serif);
+  color:var(--ink-mute);margin-bottom:var(--s3)}
+.steps b{display:block;font-family:var(--serif);font-size:20px;margin-bottom:var(--s2)}
+.steps span{font-size:15.5px;color:var(--ink-mute)}
+@media (max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}}
+.abfig{margin:var(--s6) 0 0}
+
+/* the request form */
+.req{margin-top:var(--s6);display:grid;gap:var(--s4)}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4)}
+@media (max-width:600px){.f2{grid-template-columns:minmax(0,1fr)}}
+.fld{display:grid;gap:6px;margin:0;border:0;padding:0;min-width:0}
+.fld > span,.fld legend{font-size:14px;font-weight:600}
+.fld i{font-style:normal;font-weight:400;color:var(--ink-mute)}
+.req input:not([type=checkbox]),.req select,.req textarea,.fallback-copy textarea{
+  font:16px/1.45 var(--sans);color:var(--ink);background:var(--surface-2);
+  border:1px solid var(--rule);border-radius:var(--r-ctl);padding:10px 12px;min-height:44px;
+  width:100%}
+.req textarea{resize:vertical}
+.req :is(input,select,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.req .bad{border-color:var(--sag)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips legend{margin-bottom:8px;padding:0}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chips span{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;
+  border:1px solid var(--rule);border-radius:999px;font-size:14.5px;color:var(--ink-mute)}
+.chips input:checked + span{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.chips input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+.drop{position:relative;display:grid;gap:4px;place-items:center;text-align:center;
+  padding:var(--s5) var(--s4);border:1.5px dashed var(--rule);border-radius:var(--r-panel);
+  background:var(--surface-2);cursor:pointer;min-height:108px}
+.drop:hover,.drop.over{border-color:var(--ink)}
+.drop:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.drop b{font-size:15.5px;overflow-wrap:anywhere}
+.drop small{font-size:13.5px;color:var(--ink-mute)}
+.drop.has{border-style:solid;border-color:var(--ink)}
+.drop.bad{border-color:var(--sag)}
+.linkbtn{justify-self:start;background:none;border:0;padding:6px 0;min-height:44px;
+  color:var(--ink-mute);font:14px var(--sans);text-decoration:underline;cursor:pointer}
+.fsend{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s5)}
+.fsend .cta{border:0;font:600 16px var(--sans);cursor:pointer}
+.fsend .cta:disabled{opacity:.6;cursor:progress}
+.fnote{font-size:13.5px;color:var(--ink-mute);margin:0}
+.fmsg{margin:0;font-size:15px;min-height:1px}
+.fmsg.err{color:var(--sag)}
+.fallback-copy{border:1px solid var(--rule);border-radius:var(--r-panel);padding:var(--s4);
+  background:var(--surface-2)}
+.fallback-copy textarea{font:14px/1.5 var(--mono);margin:var(--s2) 0 var(--s3)}
+.ghostbtn{background:none;border:1px solid var(--rule);color:var(--ink);border-radius:var(--r-ctl);
+  min-height:44px;padding:8px 16px;font:500 15px var(--sans);cursor:pointer}
+.ghostbtn:hover{border-color:var(--ink)}
+.sent{margin-top:var(--s6);border:1px solid var(--rule);border-radius:var(--r-panel);
+  padding:var(--s5);background:var(--surface-2)}
+.sent h3{font-size:22px}
+.inbox{margin-top:var(--s7);border-top:1px solid var(--rule);padding-top:var(--s5)}
+.inbox ol{list-style:none;padding:0;margin:var(--s4) 0 0;display:grid;gap:var(--s3)}
+.inbox li{border:1px solid var(--rule);border-radius:var(--r-panel);padding:var(--s4);
+  background:var(--surface-2);font-size:15px}
+.inbox .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px var(--s3)}
+.inbox .top b{font-family:var(--serif);font-size:17px}
+.inbox .when{font-size:13px;color:var(--ink-mute)}
+.inbox .meta{font-size:13.5px;color:var(--ink-mute);margin:4px 0 var(--s2)}
+.inbox .txt{white-space:pre-wrap;margin:0 0 var(--s2);max-width:none}
+.inbox a{word-break:break-all}
+.abfig .ab{margin:0}
+.ab .grip{position:absolute;top:50%;left:var(--split,52%);transform:translate(-50%,-50%);
+  width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--surface);
+  display:grid;place-items:center;font:700 18px/1 var(--sans);pointer-events:none;
+  box-shadow:0 2px 10px rgba(0,0,0,.35)}
+html.nojs .ab .grip{display:none}
+/* On a phone the whole 18 mm span is a sliver. Show the middle of it, where the sag is,
+   at a height a thumb can drag: both layers crop identically, so the wipe stays honest. */
+@media (max-width:700px){
+  .abfig .ab{aspect-ratio:2/1}
+  .abfig .ab .layer{position:absolute;inset:0}
+  .abfig .ab .layer img,.abfig .ab .top img{height:100%;object-fit:cover}
+}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:var(--s5);margin:var(--s5) 0 0}
+.duo b{display:block;font-family:var(--serif);font-size:19px;margin-bottom:4px}
+.duo span{font-size:15.5px;color:var(--ink-mute)}
+@media (max-width:600px){.duo{grid-template-columns:1fr;gap:var(--s4)}}
+details.nums{margin-top:var(--s5);border-top:1px solid var(--rule);padding-top:var(--s3)}
+details.nums > summary{cursor:pointer;font-size:14.5px;color:var(--ink-mute);min-height:32px}
+details.nums > summary:hover{color:var(--ink)}
+details.nums[open] > summary{margin-bottom:var(--s3)}
+
+/* "What you control": one simulated print made twice, and a switch between them */
+.fx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s5);margin-top:var(--s6)}
+.fxc{border:1px solid var(--rule);border-radius:var(--r-panel);overflow:hidden;
+  background:var(--surface-2);display:flex;flex-direction:column}
+.fxpic{position:relative;aspect-ratio:4/3;background:#6d6d6b;overflow:hidden}
+.fxpic > div{position:absolute;inset:0;transition:opacity .25s ease}
+.fxpic img{width:100%;height:100%;object-fit:contain}
+.fxc .fxb{opacity:0}
+.fxc.b .fxa{opacity:0}.fxc.b .fxb{opacity:1}
+.fxbody{padding:var(--s4) 18px 20px}
+.dial{display:block;font-size:13px;color:var(--ink-mute);margin-bottom:var(--s2)}
+.seg{display:flex;gap:4px;padding:4px;border:1px solid var(--rule);border-radius:10px;
+  background:var(--surface);margin-bottom:var(--s4)}
+.seg button{flex:1;min-height:40px;border:0;border-radius:7px;background:none;
+  color:var(--ink-mute);font:500 14px var(--sans);cursor:pointer;padding:6px 8px}
+.seg button.on{background:var(--ink);color:var(--surface)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fxc p{font-size:15px;margin:0}
+/* a wide piece (the bridge) gets the full row: picture beside its words */
+.fxc.span{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.fxc.span .fxpic{aspect-ratio:1600/265;align-self:center}
+.fxc.span .fxbody{align-self:center}
+@media (max-width:860px){.fxc.span{display:flex}.fxc.span > *{align-self:stretch;width:100%}}
+@media (max-width:660px){.fx{grid-template-columns:minmax(0,1fr)}}
+
+/* the hair demo: one sweep's frames stacked, a slider picks one */
+.hair{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:var(--s6);
+  align-items:center;margin-top:var(--s6)}
+@media (max-width:860px){.hair{grid-template-columns:minmax(0,1fr);gap:var(--s5)}}
+.hstage{position:relative;aspect-ratio:1075/802;background:#6d6d6b;border-radius:var(--r-panel);
+  overflow:hidden;border:1px solid var(--rule)}
+.hstage .hf{position:absolute;inset:0;opacity:0;transition:opacity .2s ease}
+.hstage .hf.on{opacity:1}
+.hstage img{width:100%;height:100%;object-fit:contain}
+.hctl input[type=range]{width:100%;min-height:44px;accent-color:var(--ink);margin:0}
+.hstops{display:flex;justify-content:space-between;font:13px var(--mono);color:var(--ink-mute);
+  margin-top:2px}
+.hread{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:var(--s4);
+  margin:var(--s5) 0 0;border-top:1px solid var(--rule);padding-top:var(--s4)}
+.hread dt{font-size:13px;color:var(--ink-mute)}
+.hread dd{margin:2px 0 0;font:600 clamp(20px,2.2vw,26px)/1.1 var(--mono);white-space:nowrap}
+.hctl p{font-size:15px}
+.hfanlbl{margin-top:var(--s4)}
+.hsub{margin-top:var(--s7)}
+.hctl .seg{margin-bottom:0}
+@media (prefers-reduced-motion:reduce){.hstage .hf{transition:none}}
+section.break{background:var(--surface-2);border-top:1px solid var(--rule);
+  border-bottom:1px solid var(--rule);padding:var(--s8) 0}
+section.break p{margin-bottom:0}
+.cta{display:inline-block;background:var(--ink);color:var(--surface);
+  text-decoration:none;font-weight:600;padding:var(--s3) 20px;border-radius:var(--r-ctl)}
+@media (max-width:980px){.herofig{grid-template-columns:1fr}}
+
+/* --- 7. tables ----------------------------------------------------------- */
+table{border-collapse:collapse;width:100%;font-size:15px;margin:var(--s1) 0 10px}
+th,td{text-align:left;padding:11px var(--s3);border-bottom:1px solid var(--rule);
+  vertical-align:top}
+th{font:600 12.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute)}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;
+  white-space:nowrap}
+/* On a phone the validation table's third column is a 9ch strip; fold it under its row. */
+@media (max-width:600px){
+  .vtab tr{display:grid;grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid var(--rule)}
+  .vtab th,.vtab td{border:0}
+  .vtab th:nth-child(3){display:none}
+  .vtab td:nth-child(3){grid-column:1/-1;padding-top:0;font-size:14px;color:var(--ink-mute)}
+}
+.ours{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.scroll{overflow-x:auto}
+
+/* --- 8. cards ------------------------------------------------------------ */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s5);margin-top:var(--s6)}
+.card{border:1px solid var(--rule);border-radius:var(--r-panel);overflow:hidden;
+  background:var(--surface-2);display:flex;flex-direction:column}
+.card .thumb{aspect-ratio:16/9;overflow:hidden;background:var(--surface)}
+.card .thumb img{width:100%;height:100%;object-fit:cover}
+.card .thumb.fit{display:grid;place-items:center;padding:var(--s1)}
+.card .thumb.fit img{height:auto;object-fit:contain}
+.card .body{padding:var(--s4) 18px 18px;display:flex;flex-direction:column;flex:1}
+.card .tag{font:600 11.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;
+  margin-bottom:7px}
+.card p{font-size:14.5px;margin:0 0 10px;max-width:none}
+/* the rail's local form: every check card states its limit, and it is required */
+.card .lim{font:13px/1.5 var(--mono);color:var(--ink-mute);border-top:1px solid var(--rule);
+  padding-top:10px;margin:auto 0 0}
+@media (max-width:980px){.cards{grid-template-columns:1fr 1fr}}
+@media (max-width:660px){.cards{grid-template-columns:1fr}}
+
+/* --- 9. A/B, embeds, plots ----------------------------------------------- */
+.ab{position:relative;border:1px solid var(--rule);border-radius:var(--r-panel);
+  overflow:hidden;margin:var(--s5) 0 18px}
+.ab .layer{line-height:0}
+.ab .layer img{width:100%;height:auto}
+.ab .top{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split,52%)) 0 0)}
+.ab .top img{width:100%;height:100%;object-fit:cover}
+.ab input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;
+  appearance:none;-webkit-appearance:none;background:transparent;cursor:ew-resize}
+.ab input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:3px;height:420px;
+  background:var(--ink)}
+.ab input[type=range]::-moz-range-thumb{width:3px;height:420px;border:0;border-radius:0;
+  background:var(--ink)}
+.ab .tagl,.ab .tagr{position:absolute;top:var(--s3);font:600 12px var(--mono);
+  background:color-mix(in srgb,var(--surface) 84%,transparent);padding:5px 9px;border-radius:5px}
+.ab .tagl{left:var(--s3)}.ab .tagr{right:var(--s3)}
+html.nojs .ab .top,html.nojs .ab input,html.nojs .ab .tagl{display:none}
+
+.embed{border:1px solid var(--rule);border-radius:var(--r-panel);overflow:hidden;
+  margin-top:var(--s5);background:var(--surface-2)}
+.embed iframe{width:100%;height:760px;border:0;display:block;background:var(--surface)}
+.embed .cap{padding:11px 15px;border-top:1px solid var(--rule);font-size:13.5px;
+  color:var(--ink-mute);display:flex;justify-content:space-between;gap:var(--s3);flex-wrap:wrap}
+.embed .fallback{display:none;padding:18px}
+@media (max-width:760px){.embed iframe{display:none}.embed .fallback{display:block}}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s6);align-items:start}
+.pair{margin:var(--s5) 0}
+.pair img,.pair video{display:block;width:100%;height:auto;border-radius:var(--r-panel);
+  border:1px solid var(--rule);background:#6d6d6b}
+.pair figcaption strong{color:var(--ink);font-weight:600}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+.mkts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s5);margin-top:var(--s5)}
+@media (max-width:760px){.mkts{grid-template-columns:minmax(0,1fr)}}
+.mkt{border:1px solid var(--rule);border-radius:var(--r-panel);background:var(--surface-2);
+  padding:var(--s5)}
+.mkt h3{font-size:26px;margin:var(--s2) 0}
+.mkt dl{margin:var(--s4) 0}
+.mkt dt{font-weight:600;font-size:15.5px;margin-top:var(--s3)}
+.mkt dd{margin:4px 0 0;font-size:15px;color:var(--ink-mute)}
+.state{display:inline-block;margin:0;font-size:13px;font-weight:600;padding:4px 10px;
+  border-radius:999px;border:1px solid var(--rule)}
+.state.now{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.state.explore{border-style:dashed}
+.mkt.full{grid-column:1/-1}
+.mkt.full dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--s5)}
+@media (max-width:760px){.mkt.full dl{grid-template-columns:minmax(0,1fr)}}
+.aud{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s5);margin-top:var(--s5)}
+@media (max-width:760px){.aud{grid-template-columns:1fr}}
+.aud h3{font-family:var(--sans);font-size:16.5px}
+.plot{background:var(--surface-2);border:1px solid var(--rule);border-radius:var(--r-panel);
+  padding:20px}
+.plot img{margin:0 auto}
+.plot svg{width:100%;height:auto;display:block}
+.yaml{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4)}
+@media (max-width:760px){.yaml{grid-template-columns:1fr}}
+
+footer{padding:var(--s7) 0 var(--s8);font-size:14.5px;color:var(--ink-mute)}
+footer a{color:var(--ink-mute)}
+.nojs-note{display:none}
+html.nojs .nojs-note{display:block}
+</style>
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+  <span class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  <!-- The in-page lockup glyph. Unlike favicon.svg it takes the page's colour, so it
+       follows the theme toggle rather than the operating system. -->
+  <path fill="currentColor" d="M11 3h10v8l-3.4 4.4h-3.2L11 11z"/>
+  <path fill="currentColor" opacity=".5" d="M3 26h6v3H3zM23 26h6v3h-6z"/>
+  <path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"
+        d="M6 26c5 0 5-5.5 10-5.5S21 26 26 26"/>
+</svg>PrintSim</span>
+  <nav>
+    <a href="index.html">&larr; Main page</a><a href="#gap">Speed</a><a href="#explore">Sweeps</a>
+    <a href="#search">Search</a><a href="#bands">Uncertainty</a><a href="#validation">Checks</a><a href="#limits">Limits</a>
+  </nav>
+  <button class="theme" id="themeBtn" type="button" aria-label="Switch colour theme">light</button>
+</div></header>
+
+<section class="hero" id="top"><div class="wrap">
+  <h1>Methods</h1>
+  <p class="lede">The detail behind the main page: how the simulation compares with other
+  tools, how I sweep and search settings, how I handle numbers nobody has measured, what the
+  model has been checked against, and where it stops being trustworthy.</p>
+</div></section>
+
+<section id="gap"><div class="wrap">
+  <div class="row">
+    <div>
+      <h2>Where it sits between a slicer and a lab solver</h2>
+      <p>A slicer preview draws the toolpath and knows nothing about the plastic. A full
+      fluid solver models the melt in detail but takes hours per millimetre of path. This
+      simulation sits between them. It tracks how much plastic comes out and when, how it
+      cools, sags and bonds, and it assumes the bead's cross-section rather than solving it.
+      That is what makes it fast enough to run a print many times over.</p>
+      <div class="scroll"><table>
+        <thead><tr><th></th><th>Slicer preview</th><th class="ours">This simulation</th><th>Full melt solver</th></tr></thead>
+        <tbody>
+          <tr><td>What it models</td><td>The toolpath's geometry</td>
+            <td class="ours">Flow, cooling, sag, bonding, ooze, strings</td>
+            <td>The melt's free surface</td></tr>
+          <tr><td>Sag, strings, weak bonds</td><td>Not modelled</td>
+            <td class="ours">Flagged, with layer and position</td><td>In principle, at a cost</td></tr>
+          <tr><td>Time per print</td><td>Instant</td>
+            <td class="ours">Seconds to minutes</td><td>Hours per mm of path</td></tr>
+          <tr><td>Fifteen settings</td><td>Nothing to compare</td>
+            <td class="ours">Minutes</td><td>Not practical</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <aside class="rail">
+      <p>The full solver's cost is my own measurement of the one in this project: about 1&nbsp;ms
+      per step and some 24,000 steps per millimetre of path. I use it to calibrate the fast
+      model, not to run whole prints.</p>
+    </aside>
+  </div>
+</div></section>
+
+<div class="lrule"></div>
+
+<section id="explore"><div class="wide">
+  <h2>Sweeping settings</h2>
+  <p>For a question like &ldquo;how much retraction stops the stringing?&rdquo; I run every
+  combination of the settings involved and render them all at the same scale, so you can see
+  where the problem stops.</p>
+  <div class="row" style="margin-top:var(--s5)">
+    <figure>
+      <img src="assets/sheet-strings.webp" srcset="assets/sheet-strings.webp 1x, assets/sheet-strings@2508.webp 2x" width="1254" height="847" alt="Fifteen rendered variants tiled in a grid, labelled with their retraction and travel speed; the strings disappear between two rows" decoding="async">
+      <figcaption>Retraction against travel speed on a two-tower string test. The strings
+      stop between 0.5 and 0.7&nbsp;mm of retraction.</figcaption>
+    </figure>
+    <aside class="rail">
+      <p><b>Why it stops so suddenly.</b> In this model a string is drawn only by pressure
+      still stored in the melt, and a retraction first has to take up the machine's
+      mechanical play, 0.5&nbsp;mm on this printer's settings.</p>
+      <p>Below that, nothing is actually pulled back. The strings keep their number and their
+      10.3&nbsp;mm length and only get thinner (126 to 110&nbsp;&micro;m), because the extra
+      moves give the nozzle time to ooze in place instead of into the string.</p>
+      <p>Past the play, the melt really is drawn back. Flow during travel drops from 0.98 to
+      0.09&nbsp;mm&sup3; and no string forms. Sampled more finely, the edge is between 0.60
+      and 0.65&nbsp;mm.</p>
+    </aside>
+  </div>
+  <div class="embed">
+    <iframe loading="lazy" title="Interactive results for the string sweep"
+            src="assets/sweep-strings/results.html"></iframe>
+    <div class="fallback"><p>The interactive sweep page needs a wider screen.
+      <a href="assets/sweep-strings/results.html">Open it on its own &rarr;</a></p></div>
+    <div class="cap"><span>The results page from that sweep: pick a measurement, pick a
+      setting, and hover any run.</span>
+      <a href="assets/sweep-strings/results.html" target="_blank" rel="noopener">Open on its own &rarr;</a></div>
+  </div>
+</div></section>
+
+<div class="lrule"></div>
+
+<section id="search"><div class="wide">
+  <div class="row">
+    <div>
+      <h2>Searching for the best settings</h2>
+      <p>When there are too many combinations to try them all, I search instead. You give a
+      goal, for example <em>as little sag as possible while each layer still bonds well</em>,
+      and the search steps toward it, taking smaller steps as it gets close. On this bridge it
+      tuned three settings to a thirty-second of their range in 35 runs. A grid of five values
+      each would take 125 runs and still be coarser.</p>
+    </div>
+    <aside class="rail">
+      <p>Each point was run three times, under three different cooling assumptions, so the
+      search cost 105 simulations.</p>
+      <p>The answer is the best point near where the search ended, to the step size it
+      reports. Its neighbours are listed, and an answer that lands on the edge of the allowed
+      range is flagged.</p>
+    </aside>
+  </div>
+  <div class="embed">
+    <iframe loading="lazy" title="Interactive results for the constrained drape search"
+            src="assets/search-drape/results.html"></iframe>
+    <div class="fallback"><p>The interactive search page needs a wider screen.
+      <a href="assets/search-drape/results.html">Open it on its own &rarr;</a></p></div>
+    <div class="cap"><span>Every point the search tried, in order.</span>
+      <a href="assets/search-drape/results.html" target="_blank" rel="noopener">Open on its own &rarr;</a></div>
+  </div>
+</div></section>
+
+<div class="frieze" role="img" aria-label="A strip of simulated PLA, printed by this project&#x27;s drape pattern: four layers of strand drooping into each other across the span. Parameters: drape_layers=4, fan=0, pitch=1.2, post_layers=12, post_width=5, span=24, speed=22, strands=3, temperature=215." style="background-image:url(assets/frieze-sag.webp)"></div>
+
+<section id="bands"><div class="wrap">
+  <h2>Numbers nobody has measured</h2>
+  <div class="two">
+    <div>
+      <p>Several inputs (cooling, how runny the melt is, surface tension, how fast it stiffens
+      as it cools) are only known to within a published range. So any result can be re-run
+      with each of them moved, one at a time, to the ends of its range. Each result then comes
+      back with a low and a high.</p>
+      <p>When comparing two settings, I check whether one beats the other in every one of
+      those scenarios. Because both settings are run under the same scenarios, a wide range
+      on each doesn't by itself mean their order is uncertain.</p>
+      <p class="small mute">A range published for one material is never reused for
+      another.</p>
+    </div>
+    <div class="plot"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img"
+     aria-labelledby="opTitle opDesc" font-family="ui-monospace, Menlo, Consolas, monospace">
+  <title id="opTitle">Two banded comparisons: one whose order holds, one whose order flips</title>
+  <desc id="opDesc">Each variant is drawn as a band from its low to its high scenario with a
+    dot at the nominal value. Thin lines join the two variants within the same scenario. On
+    the left the joining lines never cross, so A beats B in every scenario even though the
+    bands overlap. On the right they cross, so the order is not decided.</desc>
+
+  <style>
+    .ink   { fill: var(--ink, #e8e7e1); }
+    .mute  { fill: var(--ink-mute, #8a8a84); }
+    .rule  { stroke: var(--rule, #3a3a37); stroke-width: 1; }
+    .band  { fill: var(--band, #9a9a92); fill-opacity: .15;
+             stroke: var(--band, #9a9a92); stroke-opacity: .55; stroke-width: 1; }
+    .cap2  { stroke: var(--band, #9a9a92); stroke-opacity: .8; stroke-width: 1.4; }
+    .dot   { fill: var(--ink, #e8e7e1); }
+    .hold  { stroke: var(--ok, #58c08a); stroke-width: 1.6; fill: none; }
+    .flip  { stroke: var(--warn, #ff9a3c); stroke-width: 1.6; fill: none; }
+    .lbl   { font-size: 13px; }
+    .hdr   { font-size: 14px; font-weight: 600; letter-spacing: .02em; }
+    .cap   { font-size: 12px; }
+  </style>
+
+  <!-- left panel: the order holds -->
+  <g>
+    <text x="60" y="34" class="ink hdr">order holds</text>
+    <text x="60" y="52" class="mute cap">bands overlap, every scenario agrees</text>
+    <line x1="60" y1="240" x2="300" y2="240" class="rule"/>
+    <rect x="107" y="136.8" width="26" height="60.8" class="band" rx="2"/>
+    <line x1="107" y1="136.8" x2="133" y2="136.8" class="cap2"/>
+    <line x1="107" y1="197.6" x2="133" y2="197.6" class="cap2"/>
+    <rect x="227" y="85.6"  width="26" height="70.4" class="band" rx="2"/>
+    <line x1="227" y1="85.6" x2="253" y2="85.6" class="cap2"/>
+    <line x1="227" y1="156"  x2="253" y2="156"  class="cap2"/>
+    <path class="hold" d="M120 197.6 L240 156"/>
+    <path class="hold" d="M120 172   L240 127.2"/>
+    <path class="hold" d="M120 136.8 L240 85.6"/>
+    <circle cx="120" cy="172"   r="4.5" class="dot"/>
+    <circle cx="240" cy="127.2" r="4.5" class="dot"/>
+    <text x="120" y="262" class="ink lbl" text-anchor="middle">A</text>
+    <text x="240" y="262" class="ink lbl" text-anchor="middle">B</text>
+    <text x="60" y="288" class="mute cap">A wins. Report it.</text>
+  </g>
+
+  <!-- right panel: the order flips -->
+  <g>
+    <text x="440" y="34" class="ink hdr">order flips</text>
+    <text x="440" y="52" class="mute cap">one scenario reverses the ranking</text>
+    <line x1="440" y1="240" x2="680" y2="240" class="rule"/>
+    <rect x="487" y="108"   width="26" height="80"   class="band" rx="2"/>
+    <line x1="487" y1="108" x2="513" y2="108" class="cap2"/>
+    <line x1="487" y1="188" x2="513" y2="188" class="cap2"/>
+    <rect x="607" y="133.6" width="26" height="38.4" class="band" rx="2"/>
+    <line x1="607" y1="133.6" x2="633" y2="133.6" class="cap2"/>
+    <line x1="607" y1="172"   x2="633" y2="172"   class="cap2"/>
+    <path class="flip" d="M500 188   L620 172"/>
+    <path class="flip" d="M500 159.2 L620 152.8"/>
+    <path class="flip" d="M500 108   L620 133.6"/>
+    <circle cx="500" cy="159.2" r="4.5" class="dot"/>
+    <circle cx="620" cy="152.8" r="4.5" class="dot"/>
+    <text x="500" y="262" class="ink lbl" text-anchor="middle">A</text>
+    <text x="620" y="262" class="ink lbl" text-anchor="middle">B</text>
+    <text x="440" y="288" class="mute cap">Undecided. Say so.</text>
+  </g>
+</svg></div>
+  </div>
+  <div class="row" style="margin-top:var(--s6)">
+    <div class="plot">
+      <img src="assets/tornado.dark.svg" data-dark="assets/tornado.dark.svg" data-light="assets/tornado.light.svg" alt="Tornado plot showing how far each parameter moves each measured quantity" width="670" height="396" decoding="async">
+    </div>
+    <aside class="rail">
+      <p>Before calibrating anything I check which inputs actually move the answers, so the
+      effort goes where it matters.</p>
+      <p>Here the nozzle's height above the bead and how quickly the melt thins under
+      shear matter most. Density and surface tension barely register.</p>
+    </aside>
+  </div>
+</div></section>
+
+<section id="validation"><div class="wrap">
+  <div class="row">
+    <div>
+      <h2>What it has been checked against</h2>
+      <p>Each row says whether the number is a prediction or a fit. One row is a fit, and it
+      is marked.</p>
+      <div class="scroll"><table class="vtab">
+        <thead><tr><th>What was checked</th><th class="n">Result</th><th>Against</th></tr></thead>
+        <tbody>
+          <tr><td>Sag of printed PLA strands, fan off</td><td class="n">0.94&times;</td>
+            <td>published measurements of 20&nbsp;mm printed strands from a 1.2&nbsp;mm nozzle;
+            range 0.71&ndash;1.15&times;, nothing fitted</td></tr>
+          <tr><td>Sag of printed strands, fan on (<strong>level fitted</strong>)</td>
+            <td class="n">0.080</td>
+            <td>log error across the same paper's eight fan-on measurements, lower than the
+            paper's own CFD at 0.097. The air speed at the strand was never measured, so I
+            fitted it on these rows. That sets the overall level, so this row only tests
+            whether the fan's effect has the right <em>shape</em>.</td></tr>
+          <tr><td>Heat flowing into the layers below a printing wall</td><td class="n">3&ndash;5&nbsp;K</td>
+            <td>published infrared measurements of a printing ABS wall. The same comparison has
+            the model 10&ndash;30&nbsp;K hot in the first half second.</td></tr>
+          <tr><td>Flow through a pipe, shear-thinning melt</td><td class="n">&minus;1.35%</td><td>exact solution</td></tr>
+          <tr><td>Plug width in a yield-stress paste</td><td class="n">&minus;2.88%</td><td>exact solution</td></tr>
+          <tr><td>Bead size against the plastic delivered</td><td class="n">&minus;0.45%</td>
+            <td>conservation of mass</td></tr>
+          <tr><td>Plastic over a whole file, 5.4 million steps</td><td class="n">&minus;0.000%</td>
+            <td>the total the hotend delivered</td></tr>
+          <tr><td>Heat over a whole run</td><td class="n">10<sup>&minus;13</sup></td><td>conservation of energy</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <aside class="rail">
+      <p>A published experiment used to fit something is never also used to check it.</p>
+      <p>Tests the model hasn't passed are recorded as not passed, with the reasons, in the
+      project's decision log.</p>
+    </aside>
+  </div>
+</div></section>
+
+<div class="lrule"></div>
+
+<section id="limits"><div class="wrap">
+  <h2>Limits in full</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Area</th><th>What's wrong with it</th></tr></thead>
+    <tbody>
+      <tr><td>Material data</td><td><strong>Not calibrated.</strong> The materials use
+        published, order-of-magnitude values, so results are best read as comparisons
+        between settings until a material has been measured.</td></tr>
+      <tr><td>Stringing</td><td>Under-counted, and the effect of temperature is backwards:
+        here a hotter melt strings less, because ooze comes only from pressure stored in the
+        hotend. The likely missing piece is melt that wets the nozzle tip and gets dragged
+        out, and there's no data to check that against yet. Retraction results are sound;
+        temperature results on stringing aren't.</td></tr>
+      <tr><td>Bead shape</td><td>No claim. In the detailed solver the bead's surface doesn't
+        settle as the grid gets finer, so its shape depends on the grid. The amount of
+        plastic does settle. The fast model assumes the shape: flattened when pressed onto a
+        layer, round in free air.</td></tr>
+      <tr><td>Bond</td><td>A relative clock, not a strength. Two independent published
+        models agree only to within about 1.5&times;, and neither was measured on the
+        filament you'd use.</td></tr>
+      <tr><td>Temperatures and times</td><td>How fast heat leaves to the air, the fan and the
+        bed isn't calibrated. Against published infrared the model runs 10&ndash;30&nbsp;K
+        hot in the first half second, so welding times read high. Their ranking is
+        unaffected.</td></tr>
+      <tr><td>Side-by-side bonds</td><td>Bonding between lines in the same layer isn't
+        measured. Only joins between layers are.</td></tr>
+      <tr><td>Fan strength</td><td>Nobody has measured the air speed a desktop fan duct
+        delivers at the nozzle, so fan results are shown as a range.</td></tr>
+      <tr><td>Ground truth</td><td>I don't have a printer. Everything checked against
+        reality is checked against someone else's published measurements.</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<div class="frieze" role="img" aria-label="A strip of simulated PLA, printed by this project&#x27;s modulated pattern: beads swelling and pinching as the commanded flow swings along them. Parameters: fan=0, flow_amp=0.55, lead=4, length=24, lines=6, pitch=0.8, speed=35, temperature=215, wavelength=6." style="background-image:url(assets/frieze-flow.webp)"></div>
+
+<section id="materials"><div class="wrap">
+  <h2>Materials</h2>
+  <p>The same model covers plastics like PLA, PETG and ABS, clays and food pastes, and even
+  cement mortar for large-format printing. Switching material changes the numbers going in,
+  not the simulation. Big nozzles are quick to simulate: a ten-layer, three-metre mortar wall
+  takes about 23 minutes. Every material counts as uncalibrated until it has been measured.</p>
+  <p><a href="index.html#contact">Ask about a print &rarr;</a></p>
+</div></section>
+
+<footer><div class="wrap">
+  <p>PrintSim: 3D-print consulting, backed by a physics simulation of the print.</p>
+</div></footer>
+
+<script>
+document.documentElement.classList.remove('nojs');
+(function(){
+  var root=document.documentElement, btn=document.getElementById('themeBtn');
+  function apply(t){
+    root.dataset.theme=t;
+    btn.textContent=(t==='dark'?'light':'dark');
+    document.querySelectorAll('img[data-dark]').forEach(function(im){
+      im.src=(t==='dark'?im.dataset.dark:im.dataset.light);
+    });
+    try{localStorage.setItem('printsim-theme',t);}catch(e){}
+  }
+  var saved=null; try{saved=localStorage.getItem('printsim-theme');}catch(e){}
+  if(!saved&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches) saved='light';
+  apply(saved||'dark');
+  btn.addEventListener('click',function(){apply(root.dataset.theme==='dark'?'light':'dark');});
+})();
+</script>
+</body>
+</html>

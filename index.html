@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PrintSim — see your print before you print it</title>
-<meta name="claude:search" content="Landing page for PrintSim, a 3D-print consulting service for artists, makers and home printers: we simulate a print and show how it will come out before any filament is used. Visitors drag a temperature slider, slide a hair-length control and a fan switch over a simulated furry print, flip between settings such as line spacing, fan and retraction, read how the service works in three steps, see who it is for in two markets (plastics now, ceramics as a pilot), and send a print request through a short form that can carry an uploaded STL or OBJ model. Dark page with layer-line textures, then the evidence and stated limits behind the simulation.">
-<meta name="description" content="A 3D-print consulting service. We simulate your print — how the plastic flows, cools, droops and sticks — and show you how it will come out, with the settings to get it right, before you spend the filament.">
+<meta name="claude:search" content="Landing page for PrintSim, a one-person 3D-print consulting service: prints are simulated before they are printed. A temperature wipe on a simulated bridge, a worked PETG pendant example, one-setting comparisons, simulated printed hair, food and clay, a problem report on a sliced file, stated limits, a link to a methods page, and a request form.">
+<meta name="description" content="3D-print consulting. I simulate your print before you print it: where it will sag, string or come apart, and which settings fix it.">
 <meta property="og:title" content="PrintSim — see your print before you print it">
-<meta property="og:description" content="We simulate your 3D print and show you how it will come out, before you print it. Print consulting for artists, makers and home printers.">
+<meta property="og:description" content="I simulate your 3D print before you print it, and tell you which settings to change. For artists and people printing at home.">
 <meta property="og:image" content="assets/og-card.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -56,6 +56,9 @@ h1{font-size:clamp(34px,5.2vw,56px)}
 h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:var(--s3)}
 h3{font-size:19px;line-height:1.3;margin-bottom:var(--s2)}
 p{margin:0 0 var(--s4);max-width:62ch}
+.wrap > ul{max-width:62ch;margin:0 0 var(--s5);padding-left:1.2em}
+.wrap > ul li{margin-bottom:var(--s3)}
+.wrap > ul b{color:var(--ink);font-weight:600}
 .lede{font-size:clamp(18px,2vw,21px);max-width:60ch}
 .mute{color:var(--ink-mute)}
 .small{font-size:14.5px;line-height:1.55}
@@ -422,20 +425,20 @@ html.nojs .nojs-note{display:block}
         d="M6 26c5 0 5-5.5 10-5.5S21 26 26 26"/>
 </svg>PrintSim</span>
   <nav>
-    <a href="#service">How it works</a><a href="#control">What we tune</a>
-    <a href="#who">Who it's for</a><a href="#trust">The science</a><a href="demo-report/">Demo report</a><a href="#contact">Contact</a>
+    <a href="#example">Example</a><a href="#control">Settings</a><a href="#check">Problems</a>
+    <a href="#limits">Limits</a><a href="methods.html">Methods</a><a href="demo-report/">Demo report</a><a href="#contact">Contact</a>
   </nav>
   <button class="theme" id="themeBtn" type="button" aria-label="Switch colour theme">light</button>
 </div></header>
 
 <section class="hero" id="top"><div class="wrap">
   <h1>See your print <br>before you print it.</h1>
-  <p class="lede">We simulate your 3D print &mdash; how the plastic flows, cools, droops and
-  sticks &mdash; and show you how it will come out, with the settings to get it right. Print
-  consulting for artists, makers and home printers.</p>
-  <p class="herocta"><a class="cta" href="#contact">Tell us about your print</a>
-  <a class="ghost" href="demo-report/">See a demo report &rarr;</a>
-  <a class="ghost" href="#service">How it works &darr;</a></p>
+  <p class="lede">I run 3D prints through a physics simulation before anyone prints them:
+  how the plastic leaves the nozzle, how it cools, where it droops and how well each layer
+  sticks to the last. You send a model or a sliced file. I send back pictures of how it will
+  come out, where it's likely to go wrong, and the settings I'd change.</p>
+  <p class="herocta"><a class="cta" href="#contact">Ask about a print</a>
+  <a class="ghost" href="demo-report/">Read the demo report &rarr;</a></p>
 
   <figure class="abfig">
     <div class="ab" id="abSlider">
@@ -445,159 +448,162 @@ html.nojs .nojs-note{display:block}
       <span class="grip" aria-hidden="true">&#8249;&#8239;&#8250;</span>
       <input type="range" min="0" max="100" value="52" aria-label="Wipe between the print at 195 and at 235 degrees">
     </div>
-    <figcaption>One of our simulations: five strands bridged across a gap, printed twice. Same
-    speed, same fan &mdash; only the nozzle temperature changes. Drag across the picture.</figcaption>
+    <figcaption>Five strands across an 18&nbsp;mm gap, simulated twice. Same speed, same fan;
+    only the nozzle temperature changes. Drag across the picture.</figcaption>
   </figure>
 
   <div class="duo">
-    <div><b>Cooler, 195&nbsp;&deg;C</b><span>The strands hold their line: about 1&nbsp;mm of
-    droop, with air underneath.</span></div>
-    <div><b>Hotter, 235&nbsp;&deg;C</b><span>They sag all the way to the bed &mdash; but stay
-    soft three times longer, so each layer fuses far better to the one below.</span></div>
+    <div><b>195&nbsp;&deg;C</b><span>The strands hold their line, with about 1&nbsp;mm of
+    droop and air underneath.</span></div>
+    <div><b>235&nbsp;&deg;C</b><span>They sag down to the bed. In exchange, each join
+    between layers stays soft enough to weld for about three times as long (18&nbsp;ms
+    against 6&nbsp;ms).</span></div>
   </div>
   <details class="nums">
     <summary>The numbers behind this picture</summary>
-    <div class="scroll"><table><thead><tr><th>Reading</th><th class="n">195 °C</th><th class="n">235 °C</th></tr></thead><tbody><tr><td>Largest drawn sag [mm]</td><td class="n">1.001</td><td class="n">1.461</td></tr><tr><td>Mean sag across the drape [mm]</td><td class="n">0.827</td><td class="n">1.294</td></tr><tr><td>Sag of the top strand layer [mm]</td><td class="n">0.671</td><td class="n">1.130</td></tr><tr><td>Median time to solidify [s]</td><td class="n">13.59</td><td class="n">14.61</td></tr><tr><td>Bond clock, area-weighted median [ms]</td><td class="n">5.94</td><td class="n">18.32</td></tr></tbody></table></div>
-    <p class="small mute">Print speed, tried first, does almost none of this: tripling it moves
-    the sag 6% at 195&nbsp;&deg;C and not at all above. How far a strand hangs depends on how long
-    it stays soft, not how fast it was drawn.</p>
+    <div class="scroll"><table><thead><tr><th>Reading</th><th class="n">195 °C</th><th class="n">235 °C</th></tr></thead><tbody><tr><td>Deepest sag anywhere [mm]</td><td class="n">1.001</td><td class="n">1.461</td></tr><tr><td>Average sag [mm]</td><td class="n">0.827</td><td class="n">1.294</td></tr><tr><td>Sag of the top layer [mm]</td><td class="n">0.671</td><td class="n">1.130</td></tr><tr><td>Typical time for a strand to set [s]</td><td class="n">13.59</td><td class="n">14.61</td></tr><tr><td>How long each join stays soft enough to weld [ms]</td><td class="n">5.94</td><td class="n">18.32</td></tr></tbody></table></div>
+    <p class="small mute">I tried print speed first, and it barely matters here: tripling it
+    changes the sag by 6% at 195&nbsp;&deg;C and not at all when hotter. How far a strand
+    hangs depends on how long it stays soft, not how fast it was drawn.</p>
   </details>
 </div></section>
 
 <div class="frieze" role="img" aria-label="A strip of simulated PLA, printed by this project&#x27;s strings pattern: threads drawn across every travel, and the towers they hang between. Parameters: fan=0, gap=14, layers=16, post_width=4, print_speed=30, retract_mm=0, temperature=215, travel_speed=90." style="background-image:url(assets/frieze-threads.webp)"></div>
 
 <section id="service"><div class="wrap">
-  <p class="eyebrow">How it works</p>
-  <h2>You tell us what you want to print. We print it in simulation first.</h2>
-  <ol class="steps">
-    <li><b>Tell us about the piece</b><span>Send the model, or the sliced file if you have
-    one, plus your printer, your material, and what matters most &mdash; a clean surface, a
-    delicate overhang, a texture you're after, or simply a print that doesn't fail.</span></li>
-    <li><b>We run it</b><span>We simulate the print the way it would actually be laid down,
-    then try the settings that matter for it &mdash; temperature, fan, speed, spacing,
-    retraction &mdash; and render every version.</span></li>
-    <li><b>You get the answer</b><span>Pictures of how it will come out, the spots likely to
-    sag, string or come apart with the layer each one is on, and the settings we'd use, shown
-    side by side with the ones you started from.</span></li>
-  </ol>
+  <h2>How it works</h2>
+  <p>Send the model (STL or OBJ), or the sliced G-code if you have it, along with your printer,
+  your filament, and what you care about: a clean surface, a bridge that holds, a texture, or
+  just a print that doesn't fail.</p>
+  <p>I slice it if needed and simulate it layer by layer. Then I run it again with the
+  settings that matter for that piece changed one at a time, usually temperature, fan, speed,
+  line spacing and retraction. You get renders of each version, a list of trouble spots with
+  the layer and position of each, and the settings I'd use next to the ones you started
+  with.</p>
+</div></section>
+
+<div class="lrule"></div>
+
+<section id="example"><div class="wrap">
+  <h2>A worked example: a PETG pendant</h2>
+  <p>A 60&nbsp;mm pendant, sliced and simulated through all 38 layers. Three problems came
+  out of it. The slicer only retracted on long moves, so the short hops left about 1,190
+  small strings, 978 of them on the top eight layers. Four raised panels have a first layer
+  that hangs 2&nbsp;mm out over nothing. And neither side is flat, so about 8% of the plastic
+  went into supports.</p>
+  <figure style="margin-top:var(--s5)">
+    <img src="demo-report/img/strings.jpg" width="1680" height="403" decoding="async"
+         alt="The pendant's top eight layers simulated three ways: as sliced with 978 strings, retracting on every move with none, zig-zag top fill with 30">
+    <figcaption>The top eight layers, three ways: as sliced (978 strings), retracting on every
+    move (none), and with a zig-zag top fill (30). <a href="demo-report/">The full report</a>
+    has a 3D view of the part and goes through each problem and its fix.</figcaption>
+  </figure>
 </div></section>
 
 <div class="lrule"></div>
 
 <section id="control"><div class="wrap">
-  <p class="eyebrow">What we tune</p>
-  <h2>Every print is a stack of choices. We show you each one.</h2>
-  <p>How far apart the lines are, how much air hits them, whether the filament is pulled back
-  before a jump. Each pair below is a piece we simulated twice, with one thing changed &mdash;
-  the kind of comparison you get back. Tap to switch between them.</p>
+  <h2>One setting changed at a time</h2>
+  <p>Each pair below is the same piece simulated twice with one setting changed. This is
+  the kind of comparison you get back. Use the buttons to switch between them.</p>
   <div class="fx">
 <article class="fxc" data-fx="lattice"><div class="fxpic"><div class="fxa"><img src="assets/fx-lattice-a.webp" srcset="assets/fx-lattice-a.webp 1x, assets/fx-lattice-a@1120.webp 2x" width="560" height="398" alt="A square frame bridged by a tight woven mesh of strands 1.2 mm apart" decoding="async"></div><div class="fxb"><img src="assets/fx-lattice-b.webp" srcset="assets/fx-lattice-b.webp 1x, assets/fx-lattice-b@1120.webp 2x" width="560" height="398" alt="The same frame with strands 2.2 mm apart, an open grid of square cells" decoding="async"></div></div><div class="fxbody"><span class="dial">Line spacing</span><div class="seg" role="group" aria-label="Line spacing"><button type="button" class="on" aria-pressed="true" data-side="a">1.2 mm apart</button><button type="button" aria-pressed="false" data-side="b">2.2 mm apart</button></div><h3>Weave a mesh</h3><p>Lines laid across an open window, one layer crossing the last. Close together they press into a tight weave; spread out, you get an open grid with daylight in every cell.</p></div></article>
 <article class="fxc" data-fx="strings"><div class="fxpic"><div class="fxa"><img src="assets/fx-strings-a.webp" width="560" height="466" alt="Two small towers joined by a bundle of fine strings" decoding="async"></div><div class="fxb"><img src="assets/fx-strings-b.webp" width="560" height="466" alt="The same two towers, clean, with nothing between them" decoding="async"></div></div><div class="fxbody"><span class="dial">Retraction</span><div class="seg" role="group" aria-label="Retraction"><button type="button" class="on" aria-pressed="true" data-side="a">no retraction</button><button type="button" aria-pressed="false" data-side="b">0.2 mm retraction</button></div><h3>Jump without stringing</h3><p>When the nozzle jumps between two parts, melted plastic can follow it. With no retraction this test draws 6 strings across the gap; pulling the filament back 0.2 mm draws none.</p></div></article>
-<article class="fxc span" data-fx="drape"><div class="fxpic"><div class="fxa"><img src="assets/fx-drape-a.webp" srcset="assets/fx-drape-a.webp 1x, assets/fx-drape-a@1520.webp 2x" width="760" height="126" alt="Side view of strands bridged between two posts, fan off, sagging in the middle" decoding="async"></div><div class="fxb"><img src="assets/fx-drape-b.webp" srcset="assets/fx-drape-b.webp 1x, assets/fx-drape-b@1520.webp 2x" width="760" height="126" alt="The same bridge with the fan on, the strands nearly straight" decoding="async"></div></div><div class="fxbody"><span class="dial">Cooling fan</span><div class="seg" role="group" aria-label="Cooling fan"><button type="button" class="on" aria-pressed="true" data-side="a">fan off</button><button type="button" aria-pressed="false" data-side="b">fan on, strong</button></div><h3>Bridge a gap</h3><p>Strands drawn across empty air hang until they set. Air from the fan sets them sooner, so they droop less: 0.54 mm with the fan off, 0.36 mm with it on.</p></div></article>
+<article class="fxc span" data-fx="drape"><div class="fxpic"><div class="fxa"><img src="assets/fx-drape-a.webp" srcset="assets/fx-drape-a.webp 1x, assets/fx-drape-a@1520.webp 2x" width="760" height="126" alt="Side view of strands bridged between two posts, fan off, sagging in the middle" decoding="async"></div><div class="fxb"><img src="assets/fx-drape-b.webp" srcset="assets/fx-drape-b.webp 1x, assets/fx-drape-b@1520.webp 2x" width="760" height="126" alt="The same bridge with the fan on, the strands nearly straight" decoding="async"></div></div><div class="fxbody"><span class="dial">Cooling fan</span><div class="seg" role="group" aria-label="Cooling fan"><button type="button" class="on" aria-pressed="true" data-side="a">fan off</button><button type="button" aria-pressed="false" data-side="b">strong fan</button></div><h3>Bridge a gap</h3><p>Strands drawn across empty air hang until they set. Air from the fan sets them sooner, so they droop less: 0.54 mm with the fan off, 0.36 mm under a strong fan. How hard a real fan duct blows at the nozzle has never been measured, so for your printer this is a range, not one number.</p></div></article>
   </div>
 </div></section>
 
 <div class="lrule"></div>
 
 <section id="hair"><div class="wrap">
-  <p class="eyebrow">An effect, up close</p>
-  <h2>Grow hair on a print</h2>
-  <p>Lay a dab of plastic, then pull the nozzle away without pulling the filament back. The
-  plastic that follows it hangs on as a hair. It's the stringing everyone tries to get rid
-  of, turned into a texture for fur, grass and manes (Laput, Chen and Harrison, 2015). Then
-  it droops under its own weight until it cools enough to set &mdash; so how a hair ends up
-  is a race between gravity and cooling.</p>
+  <h2>Printing hair on purpose</h2>
+  <p>Stringing is usually a fault. But lay a dab of plastic and pull the nozzle away without
+  retracting, and the plastic that follows it becomes a hair. People print these on purpose
+  for fur and grass (Laput, Chen and Harrison, 2015). Each hair droops under its own weight
+  until it cools enough to set, so its final shape depends on which happens first.</p>
   <div class="hair">
 <div class="hstage" id="critterStage" style="aspect-ratio:1189/1039"><div class="hf" data-k="0" data-pull="1.5" data-len="1.8" data-n="100" data-d="248" data-drop="0.4"><img src="assets/critter-0.webp" srcset="assets/critter-0.webp 1x, assets/critter-0@1189.webp 2x" width="700" height="612" alt="A small round printed critter with 100 hairs pulled 1.5 mm over its head; their tips have drooped about 0.4 mm" decoding="async"></div><div class="hf" data-k="1" data-pull="3" data-len="3.2" data-n="100" data-d="200" data-drop="1.4"><img src="assets/critter-1.webp" srcset="assets/critter-1.webp 1x, assets/critter-1@1189.webp 2x" width="700" height="612" alt="A small round printed critter with 100 hairs pulled 3 mm over its head; their tips have drooped about 1.4 mm" decoding="async"></div><div class="hf on" data-k="2" data-pull="5" data-len="5.1" data-n="100" data-d="167" data-drop="2.8"><img src="assets/critter-2.webp" srcset="assets/critter-2.webp 1x, assets/critter-2@1189.webp 2x" width="700" height="612" alt="A small round printed critter with 100 hairs pulled 5 mm over its head; their tips have drooped about 2.8 mm" decoding="async"></div><div class="hf" data-k="3" data-pull="8" data-len="8.1" data-n="100" data-d="140" data-drop="4.7"><img src="assets/critter-3.webp" srcset="assets/critter-3.webp 1x, assets/critter-3@1189.webp 2x" width="700" height="612" alt="A small round printed critter with 100 hairs pulled 8 mm over its head; their tips have drooped about 4.7 mm" decoding="async"></div></div><div class="hctl"><label class="dial" for="critterPull">How far each hair is pulled</label><input type="range" id="critterPull" min="0" max="3" step="1" value="2" aria-valuetext="5 mm"><div class="hstops" aria-hidden="true"><span>1.5&nbsp;mm</span><span>3&nbsp;mm</span><span>5&nbsp;mm</span><span>8&nbsp;mm</span></div><dl class="hread" aria-live="polite"><div><dt>Hairs</dt><dd><span id="crN">100</span></dd></div><div><dt>Length</dt><dd><span id="crLen">5.1</span>&nbsp;mm</dd></div><div><dt>Thickness</dt><dd><span id="crD">167</span>&nbsp;&micro;m</dd></div><div><dt>Tips droop</dt><dd><span id="crDrop">2.8</span>&nbsp;mm</dd></div></dl></div>
   </div>
-  <p class="small mute">A small round critter, 12&nbsp;mm across, printed as a shell, then
-  given a coat of hair over its head, row by row from the top down. Slide to pull each hair
-  further. The body and every hair are simulated: where each one lands, how thick it is and
-  how far it bends before it sets. The eyes, nose and cheeks are painted on for the picture;
-  they are not part of the simulation. We left a bare patch for the face.</p>
-  <h3 class="hsub">The same critter, simulated in orbit</h3>
-  <p>If hair is a race between gravity and cooling, take gravity away. Same G-code, same
-  plastic, same fan; the only change is that gravity is set to zero. With nothing pulling
-  them down, the hairs set exactly where the nozzle left them.</p>
+  <p class="small mute">A small critter, 12&nbsp;mm across, printed as a shell and then given
+  hair over its head, one row at a time from the top down. The slider changes how far each
+  hair is pulled. The body and every hair are simulated: where each one lands, how thick it
+  is, and how far it bends before it sets. The eyes, nose and cheeks are painted on for the
+  picture, not simulated.</p>
+  <h3 class="hsub">The same critter with no gravity</h3>
+  <p>Same G-code, same plastic, same fan, with gravity set to zero. With nothing pulling them
+  down, the hairs set where the nozzle left them.</p>
   <div class="two pair">
     <figure>
       <img src="assets/critter-1g.webp" srcset="assets/critter-1g.webp 1x, assets/critter-1g@1120.webp 2x" width="560" height="448" alt="The critter on Earth: 8 mm hairs arching over and drooping down around its body" decoding="async">
       <figcaption><strong>Earth.</strong> Hairs pulled 8&nbsp;mm. Their tips droop
-      4.7&nbsp;mm on average before they set, and about half come to rest on the body.</figcaption>
+      4.7&nbsp;mm on average before they set, and about half end up lying on the body.</figcaption>
     </figure>
     <figure>
       <img src="assets/critter-0g.webp" srcset="assets/critter-0g.webp 1x, assets/critter-0g@1120.webp 2x" width="560" height="448" alt="The same critter in zero gravity: every hair sticks straight out from its body" decoding="async">
-      <figcaption><strong>Orbit.</strong> The same hairs stand straight out, their tips
+      <figcaption><strong>Zero gravity.</strong> The hairs stand straight out, their tips
       within 0.3&nbsp;mm of where they were drawn.</figcaption>
     </figure>
   </div>
-  <p class="small mute">Does the rest of the print change? Barely, and that matches NASA's own
-  tests. NASA printed plastic parts on the International Space Station in 2014 and 2016 and
-  compared them with parts from the same printer on the ground. The beads slumped the same
-  in both, and once the nozzle's height above the bed was controlled, NASA found no
-  engineering-significant effect of microgravity
-  (<a href="https://ntrs.nasa.gov/citations/20180002403">Prater et al., NASA/TP-2018-219855</a>).
-  Our model says why: a bead 0.2&nbsp;mm high is far too small for its own weight to matter,
-  and the printer's fan swamps the natural convection that orbit takes away. With the fan on,
-  a hair cools only 7% more slowly. Hair is different because it hangs free. Nobody has printed
-  hair in orbit yet, so this half is a prediction, not a result we have been able to check.</p>
-  <h3 class="hsub">Close up: one pad, ten ways</h3>
-  <p>The same effect on a flat pad of 49 hairs, with the cooling fan on and off.</p>
+  <p class="small mute">The rest of the print hardly changes, which agrees with NASA's tests.
+  NASA printed parts on the International Space Station in 2014 and 2016 and found no
+  significant difference from the same printer on the ground once nozzle height was
+  controlled (<a href="https://ntrs.nasa.gov/citations/20180002403">Prater et al.,
+  NASA/TP-2018-219855</a>). A 0.2&nbsp;mm bead is too small for its weight to matter, and the
+  fan matters far more than the natural air currents that zero gravity removes. Hair is
+  different because it hangs free. Nobody has printed hair in orbit, so that half is a
+  prediction with nothing to check it against.</p>
+  <h3 class="hsub">A flat pad of 49 hairs</h3>
   <div class="hair">
 <div class="hstage"><div class="hf" data-k="0" data-fan="0" data-pull="2" data-len="2.8" data-d="210" data-drop="1.7"><img src="assets/hair-0.webp" srcset="assets/hair-0.webp 1x, assets/hair-0@1075.webp 2x" width="700" height="522" alt="49 printed hairs pulled 2 mm from a small pad, fan off; their tips have drooped about 1.7 mm" decoding="async"></div><div class="hf" data-k="1" data-fan="0" data-pull="4" data-len="4.5" data-d="178" data-drop="1.8"><img src="assets/hair-1.webp" srcset="assets/hair-1.webp 1x, assets/hair-1@1075.webp 2x" width="700" height="522" alt="49 printed hairs pulled 4 mm from a small pad, fan off; their tips have drooped about 1.8 mm" decoding="async"></div><div class="hf on" data-k="2" data-fan="0" data-pull="7" data-len="7.3" data-d="148" data-drop="2.0"><img src="assets/hair-2.webp" srcset="assets/hair-2.webp 1x, assets/hair-2@1075.webp 2x" width="700" height="522" alt="49 printed hairs pulled 7 mm from a small pad, fan off; their tips have drooped about 2.0 mm" decoding="async"></div><div class="hf" data-k="3" data-fan="0" data-pull="10" data-len="10.2" data-d="131" data-drop="2.4"><img src="assets/hair-3.webp" srcset="assets/hair-3.webp 1x, assets/hair-3@1075.webp 2x" width="700" height="522" alt="49 printed hairs pulled 10 mm from a small pad, fan off; their tips have drooped about 2.4 mm" decoding="async"></div><div class="hf" data-k="4" data-fan="0" data-pull="14" data-len="14.1" data-d="115" data-drop="2.5"><img src="assets/hair-4.webp" srcset="assets/hair-4.webp 1x, assets/hair-4@1075.webp 2x" width="700" height="522" alt="49 printed hairs pulled 14 mm from a small pad, fan off; their tips have drooped about 2.5 mm" decoding="async"></div><div class="hf" data-k="0" data-fan="1" data-pull="2" data-len="2.8" data-d="210" data-drop="0.8"><img src="assets/hair-5.webp" srcset="assets/hair-5.webp 1x, assets/hair-5@1075.webp 2x" width="700" height="522" alt="49 printed hairs pulled 2 mm from a small pad, fan on; their tips have drooped about 0.8 mm" decoding="async"></div><div class="hf" data-k="1" data-fan="1" data-pull="4" data-len="4.5" data-d="178" data-drop="1.9"><img src="assets/hair-6.webp" srcset="assets/hair-6.webp 1x, assets/hair-6@1075.webp 2x" width="700" height="522" alt="49 printed hairs pulled 4 mm from a small pad, fan on; their tips have drooped about 1.9 mm" decoding="async"></div><div class="hf" data-k="2" data-fan="1" data-pull="7" data-len="7.3" data-d="148" data-drop="2.2"><img src="assets/hair-7.webp" srcset="assets/hair-7.webp 1x, assets/hair-7@1075.webp 2x" width="700" height="522" alt="49 printed hairs pulled 7 mm from a small pad, fan on; their tips have drooped about 2.2 mm" decoding="async"></div><div class="hf" data-k="3" data-fan="1" data-pull="10" data-len="10.2" data-d="131" data-drop="2.5"><img src="assets/hair-8.webp" srcset="assets/hair-8.webp 1x, assets/hair-8@1075.webp 2x" width="700" height="522" alt="49 printed hairs pulled 10 mm from a small pad, fan on; their tips have drooped about 2.5 mm" decoding="async"></div><div class="hf" data-k="4" data-fan="1" data-pull="14" data-len="14.1" data-d="115" data-drop="2.6"><img src="assets/hair-9.webp" srcset="assets/hair-9.webp 1x, assets/hair-9@1075.webp 2x" width="700" height="522" alt="49 printed hairs pulled 14 mm from a small pad, fan on; their tips have drooped about 2.6 mm" decoding="async"></div></div><div class="hctl"><label class="dial" for="hairPull">How far the nozzle pulls away</label><input type="range" id="hairPull" min="0" max="4" step="1" value="2" aria-valuetext="7 mm"><div class="hstops" aria-hidden="true"><span>2&nbsp;mm</span><span>4&nbsp;mm</span><span>7&nbsp;mm</span><span>10&nbsp;mm</span><span>14&nbsp;mm</span></div><span class="dial hfanlbl">Cooling fan</span><div class="seg" id="hairFan" role="group" aria-label="Cooling fan"><button type="button" class="on" aria-pressed="true" data-fan="0">Fan off</button><button type="button" class="" aria-pressed="false" data-fan="1">Fan on</button></div><dl class="hread" aria-live="polite"><div><dt>Length</dt><dd><span id="hrLen">7.3</span>&nbsp;mm</dd></div><div><dt>Thickness</dt><dd><span id="hrD">148</span>&nbsp;&micro;m</dd></div><div><dt>Tips droop</dt><dd><span id="hrDrop">2.0</span>&nbsp;mm</dd></div></dl></div>
   </div>
   <p class="small mute">PLA at 230&nbsp;&deg;C, hairs pulled up and away at 60&nbsp;mm/s from a
   9&nbsp;mm pad. Short hairs set before they fall, and the fan helps them stand. Longer ones
-  are heavier for their stiffness and lie down on the pad whatever the fan does; the row at
-  the edge hangs over it. Each dab carries the same plastic, so a longer pull also draws a
-  thinner hair. How each hair bends as it cools is computed, not drawn, but has not yet been
-  checked against a printed hair; hairs pass through each other here, and where a real one
-  snaps off is not calibrated. Want a texture like this on your piece?
-  <a href="#contact">Tell us about it</a>.</p>
+  lie down whatever the fan does, and the outer row hangs over the edge. Every dab has the
+  same amount of plastic, so a longer pull also makes a thinner hair. The bending is
+  computed, but it hasn't been compared with a real printed hair yet. Hairs can pass through
+  each other here, and the point where a real hair snaps off isn't modelled.</p>
 </div></section>
 
 <div class="lrule"></div>
 
 <section id="food"><div class="wrap">
-  <p class="eyebrow">Beyond plastic</p>
-  <h2>Chocolate, and a can of spray cheese</h2>
-  <p>Food pastes don't melt and set the way plastic does. They hold their shape until they are
-  pushed hard enough, then flow like a thick liquid. The same simulation handles them: we
-  change the material and keep everything else.</p>
+  <h2>Chocolate, cheese and clay</h2>
+  <p>Pastes like cheese, icing and clay don't melt and set. They hold their shape until
+  they're pushed hard enough, then flow. Chocolate is in between: it sets as it cools, but
+  much closer to room temperature than plastic does. The simulation handles these by
+  changing the material and keeping everything else the same.</p>
   <div class="two pair">
     <figure>
       <video class="clip" src="assets/cheese-tower.mp4" poster="assets/cheese-tower.webp" width="960" height="768" muted loop playsinline controls preload="metadata" data-autoplay aria-label="Simulation: a rope of spray cheese rises from a cracker, topples, and coils into stacked loops"></video>
-      <figcaption><strong>Spray cheese, in real time.</strong> There is no toolpath here. A
-      can pressed against a cracker pushes a rope of cheese straight up through it. The rope
-      topples and lays itself down in loops that stack into a wall, all decided by the cheese
-      and gravity. We matched it stage by stage against a video of the real thing. Our loops
-      come out smaller and messier than the real ones, and exactly where each loop lands is
-      not something this simulation can promise.</figcaption>
+      <figcaption><strong>Spray cheese, in real time.</strong> No toolpath: a can held
+      against a cracker pushes a rope of cheese straight up. It topples and coils into stacked
+      loops on its own. I matched it stage by stage against a video of the real thing. The
+      simulated loops come out smaller and messier than the real ones.</figcaption>
     </figure>
     <figure>
       <img src="assets/choc-heart.webp" srcset="assets/choc-heart.webp 1x, assets/choc-heart@1120.webp 2x" width="560" height="420" alt="A simulated chocolate heart, piped in flat layers that shrink upward into a dome" decoding="async">
-      <figcaption><strong>A chocolate heart.</strong> Piped in flat layers, each a heart a
-      little smaller than the one beneath it, with a solid cap where the dome closes faster
-      than a wall can lean. Every bead is laid from the printer's own instructions, with its
-      volume conserved. This picture is the laid shape only: we have not yet run how this
-      piece cools and sags.</figcaption>
+      <figcaption><strong>A chocolate heart,</strong> piped in flat layers that each get a
+      little smaller, with a solid cap where the dome closes faster than a wall can lean in.
+      This shows how the chocolate is laid down. Its cooling and sag haven't been run yet.</figcaption>
     </figure>
   </div>
-  <p class="small mute">Food materials are less certain than plastics: chocolate's numbers
-  come from published values for printing chocolate, and the cheese's from fitting that video,
-  not from measuring a sample. Printing something edible? <a href="#contact">Tell us about
-  it</a>.</p>
+  <p>None of these materials has been measured. The chocolate uses published values for
+  printing chocolate, the cheese was fitted to one video, and no clay has been tested. So
+  for food and clay I can tell you which way a change pushes the result, but not exact
+  numbers. If you print in clay or food and can send photos and measurements of a few test
+  pieces, I'll calibrate the simulation to your material in return.</p>
+  <p class="small mute">The simulation covers how a piece prints, not whether it's safe to
+  eat.</p>
 </div></section>
 
 <div class="lrule"></div>
 
 <section id="check"><div class="wrap">
-  <p class="eyebrow">What it catches</p>
-  <h2>We find where a print will go wrong</h2>
-  <p>Send us a sliced file and we mark every spot that will sag, string, fuse weakly, or be
-  printed on plastic that is still soft &mdash; with the layer and the place, so it can be fixed
-  before you print. This is a real report on a bridge test piece: tap a marker to see what it
-  found.</p>
+  <h2>Finding problems in a sliced file</h2>
+  <p>Give me a G-code file and I'll mark each place it's likely to sag, string, bond weakly,
+  or lay a layer on plastic that hasn't set yet, with the layer and position of each. Below
+  is the unedited output for a test piece with three bridges. Tap a marker to see what was
+  found there.</p>
   <div class="herofig">
     <figure class="shot" id="shot">
       <img src="assets/hero-iso.webp" srcset="assets/hero-iso.webp 1x, assets/hero-iso@2400.webp 2x" width="1200" height="864" alt="Three printed bridges of 5, 10 and 20 mm, three layers each, the longest visibly sagging" fetchpriority="high">
@@ -612,26 +618,26 @@ html.nojs .nojs-note{display:block}
       <div class="rhead"><span>Report: bridge test piece</span><span>14 warnings, 1 note</span></div>
       <ul class="kinds"><li><b style="color:var(--sag)">6</b><span class="k" style="color:var(--sag)">sag</span><span class="g">spans that dropped past a layer height</span></li><li><b style="color:var(--thread)">2</b><span class="k" style="color:var(--thread)">thread</span><span class="g">strings drawn across a travel</span></li><li><b style="color:var(--bond)">1</b><span class="k" style="color:var(--bond)">bond</span><span class="g">interfaces that welded cold</span></li><li><b style="color:var(--soft)">5</b><span class="k" style="color:var(--soft)">soft</span><span class="g">layers built on material that had not set</span></li></ul>
       <details class="all">
-        <summary>Every finding, with its layer and its coordinate</summary>
+        <summary>Every finding, with its layer and position</summary>
         <ol aria-label="Findings">
-        <li class="warn" data-mark="m0" tabindex="0"><span class="dot" style="background:var(--bond)"></span><span class="k" style="color:var(--bond)">bond</span><span class="l">L6</span><span class="t">layer 6: 50% of its interface area bonds under 0.25x the print&#x27;s median clock (5.7 ms here against 22.5 ms); weakest at [4.78, 14.5]</span></li>
+        <li class="warn" data-mark="m0" tabindex="0"><span class="dot" style="background:var(--bond)"></span><span class="k" style="color:var(--bond)">bond</span><span class="l">L6</span><span class="t">layer 6: 50% of its interface area bonds under a quarter of the print&#x27;s typical welding time (5.7 ms against 22.5 ms); weakest at [4.78, 14.5]</span></li>
         <li class="warn" data-mark="m1" tabindex="0"><span class="dot" style="background:var(--sag)"></span><span class="k" style="color:var(--sag)">sag</span><span class="l">L5</span><span class="t">10.0 mm span sags 0.56 mm (limit 0.20 mm)</span></li>
         <li class="warn" data-mark="m2" tabindex="0"><span class="dot" style="background:var(--sag)"></span><span class="k" style="color:var(--sag)">sag</span><span class="l">L5</span><span class="t">20.0 mm span sags 0.87 mm and rests on what is below (limit 0.20 mm)</span></li>
         <li class="warn" data-mark="m1" tabindex="0"><span class="dot" style="background:var(--sag)"></span><span class="k" style="color:var(--sag)">sag</span><span class="l">L6</span><span class="t">8.1 mm span sags 0.37 mm and rests on what is below (limit 0.20 mm)</span></li>
         <li class="warn" data-mark="m2" tabindex="0"><span class="dot" style="background:var(--sag)"></span><span class="k" style="color:var(--sag)">sag</span><span class="l">L6</span><span class="t">18.8 mm span sags 0.69 mm and rests on what is below (limit 0.20 mm)</span></li>
         <li class="warn" data-mark="m1" tabindex="0"><span class="dot" style="background:var(--sag)"></span><span class="k" style="color:var(--sag)">sag</span><span class="l">L7</span><span class="t">6.4 mm span sags 0.23 mm and rests on what is below (limit 0.20 mm)</span></li>
         <li class="warn" data-mark="m2" tabindex="0"><span class="dot" style="background:var(--sag)"></span><span class="k" style="color:var(--sag)">sag</span><span class="l">L7</span><span class="t">17.9 mm span sags 0.56 mm and rests on what is below (limit 0.20 mm)</span></li>
-        <li class="warn" data-mark="m1" tabindex="0"><span class="dot" style="background:var(--soft)"></span><span class="k" style="color:var(--soft)">soft</span><span class="l">L2</span><span class="t">layer 2: 100% of the beads under the next layer were still above T_solid when it reached them (layer took 2.7 s); centred near [8.96, 8.5]</span></li>
-        <li class="warn" data-mark="m1" tabindex="0"><span class="dot" style="background:var(--soft)"></span><span class="k" style="color:var(--soft)">soft</span><span class="l">L3</span><span class="t">layer 3: 100% of the beads under the next layer were still above T_solid when it reached them (layer took 2.7 s); centred near [8.96, 8.5]</span></li>
-        <li class="warn" data-mark="m1" tabindex="0"><span class="dot" style="background:var(--soft)"></span><span class="k" style="color:var(--soft)">soft</span><span class="l">L4</span><span class="t">layer 4: 100% of the beads under the next layer were still above T_solid when it reached them (layer took 2.7 s); centred near [8.96, 8.5]</span></li>
-        <li class="warn" data-mark="m1" tabindex="0"><span class="dot" style="background:var(--soft)"></span><span class="k" style="color:var(--soft)">soft</span><span class="l">L5</span><span class="t">layer 5: 67% of the beads under the next layer were still above T_solid when it reached them (layer took 1.5 s); centred near [8.91, 8.59]</span></li>
-        <li class="warn"><span class="dot" style="background:var(--soft)"></span><span class="k" style="color:var(--soft)">soft</span><span class="l">L6</span><span class="t">layer 6: 100% of the beads under the next layer were still above T_solid when it reached them (layer took 1.5 s); centred near [10.5, 10.67]</span></li>
-        <li class="warn" data-mark="m3" tabindex="0"><span class="dot" style="background:var(--thread)"></span><span class="k" style="color:var(--thread)">thread</span><span class="l">L0</span><span class="t">thread from [2.0, 4.0] bridges 6.3 mm (to [8.35, 4.0]), 172 um across (5.3 mm hanging free)</span></li>
-        <li class="warn" data-mark="m4" tabindex="0"><span class="dot" style="background:var(--thread)"></span><span class="k" style="color:var(--thread)">thread</span><span class="l">L0</span><span class="t">thread from [9.25, 1.0] bridges 12.3 mm (to [2.9, 7.0]), 134 um across (11.8 mm hanging free)</span></li>
+        <li class="warn" data-mark="m1" tabindex="0"><span class="dot" style="background:var(--soft)"></span><span class="k" style="color:var(--soft)">soft</span><span class="l">L2</span><span class="t">layer 2: 100% of the beads under the next layer were still soft when it reached them (layer took 2.7 s); centred near [8.96, 8.5]</span></li>
+        <li class="warn" data-mark="m1" tabindex="0"><span class="dot" style="background:var(--soft)"></span><span class="k" style="color:var(--soft)">soft</span><span class="l">L3</span><span class="t">layer 3: 100% of the beads under the next layer were still soft when it reached them (layer took 2.7 s); centred near [8.96, 8.5]</span></li>
+        <li class="warn" data-mark="m1" tabindex="0"><span class="dot" style="background:var(--soft)"></span><span class="k" style="color:var(--soft)">soft</span><span class="l">L4</span><span class="t">layer 4: 100% of the beads under the next layer were still soft when it reached them (layer took 2.7 s); centred near [8.96, 8.5]</span></li>
+        <li class="warn" data-mark="m1" tabindex="0"><span class="dot" style="background:var(--soft)"></span><span class="k" style="color:var(--soft)">soft</span><span class="l">L5</span><span class="t">layer 5: 67% of the beads under the next layer were still soft when it reached them (layer took 1.5 s); centred near [8.91, 8.59]</span></li>
+        <li class="warn"><span class="dot" style="background:var(--soft)"></span><span class="k" style="color:var(--soft)">soft</span><span class="l">L6</span><span class="t">layer 6: 100% of the beads under the next layer were still soft when it reached them (layer took 1.5 s); centred near [10.5, 10.67]</span></li>
+        <li class="warn" data-mark="m3" tabindex="0"><span class="dot" style="background:var(--thread)"></span><span class="k" style="color:var(--thread)">thread</span><span class="l">L0</span><span class="t">thread from [2.0, 4.0] bridges 6.3 mm (to [8.35, 4.0]), 172 µm across (5.3 mm hanging free)</span></li>
+        <li class="warn" data-mark="m4" tabindex="0"><span class="dot" style="background:var(--thread)"></span><span class="k" style="color:var(--thread)">thread</span><span class="l">L0</span><span class="t">thread from [9.25, 1.0] bridges 12.3 mm (to [2.9, 7.0]), 134 µm across (11.8 mm hanging free)</span></li>
         <li class="note" data-mark="m5" tabindex="0"><span class="dot" style="background:var(--sag)"></span><span class="k" style="color:var(--sag)">sag</span><span class="l">L5</span><span class="t">5.0 mm span sags 0.15 mm; its band reaches 0.22 mm, past the 0.20 mm limit</span></li>
       </ol>
-        <div class="rfoot">Hover a finding to place it on the part, or click a marker to
-        find it here. Nothing on this report was written by hand.</div>
+        <div class="rfoot">Hover a finding to show it on the part, or click a marker to find
+        it in this list.</div>
       </details>
     </div>
   </div>
@@ -640,54 +646,48 @@ html.nojs .nojs-note{display:block}
     <article class="card">
       <div class="thumb fit"><img src="assets/sag-side.webp" srcset="assets/sag-side.webp 1x, assets/sag-side@1520.webp 2x" width="760" height="190" alt="Side view of three printed bridges, the longest sagging by nearly a millimetre" decoding="async"></div>
       <div class="body"><span class="tag" style="color:var(--sag)">Sag</span>
-      <h3>Spans that drop past a layer height</h3>
-      <p>Material laid over nothing hangs from its anchors as a viscous thread under its own
-      weight, for as long as its cooling keeps it soft. Each span reports how far it fell and
-      whether it landed on what was below.</p>
-      <p class="lim">Rests on a cooling history whose coefficients are uncalibrated.</p></div>
+      <h3>Spans that drop too far</h3>
+      <p>Plastic laid over nothing hangs between its supports until it cools enough to set.
+      Each span reports how far it dropped and whether it landed on the layer below.</p>
+      <p class="lim">Depends on cooling rates that haven't been calibrated.</p></div>
     </article>
     <article class="card">
       <div class="thumb"><img src="assets/card-thread.webp" srcset="assets/card-thread.webp 1x, assets/card-thread@1400.webp 2x" width="700" height="504" alt="A printed part covered in a web of fine threads left by unretracted travel moves" decoding="async"></div>
-      <div class="body"><span class="tag" style="color:var(--thread)">Threads</span>
-      <h3>Travels that leave a string</h3>
-      <p>Every travel is checked for the thread the hotend's stored pressure draws across it:
-      where it started, how thick it is, and whether it bridged two parts, broke into a hair,
-      or ran out.</p>
-      <p class="lim">Threads come only from stored pressure, so stringing is under-reported.</p></div>
+      <div class="body"><span class="tag" style="color:var(--thread)">Strings</span>
+      <h3>Moves that leave a string</h3>
+      <p>Every travel move is checked for a string: where it starts, how thick it is, and
+      whether it reaches the other side, breaks off, or runs out.</p>
+      <p class="lim">Under-counted. See the limits below.</p></div>
     </article>
     <article class="card">
       <div class="thumb"><img src="assets/card-bond.webp" srcset="assets/card-bond.webp 1x, assets/card-bond@1400.webp 2x" width="700" height="504" alt="A four-layer stack coloured by how long each interface stayed mobile" decoding="async"></div>
       <div class="body"><span class="tag" style="color:var(--bond)">Weak bond</span>
-      <h3>Interfaces that welded less than the rest</h3>
-      <p>Every layer-to-layer interface carries a clock: how long it stayed mobile, in seconds
-      at print temperature. Layers bonding under a quarter of the print's own median are
-      flagged, with the weakest point named.</p>
-      <p class="lim">A relative map. No weld strength is claimed.</p></div>
+      <h3>Layers that weld less than the rest</h3>
+      <p>Each join between layers gets a clock: how long it stayed hot enough to weld. Joins
+      under a quarter of the print's typical time are flagged, with the weakest spot named.</p>
+      <p class="lim">Shows which layer is weakest, not how strong it is.</p></div>
     </article>
     <article class="card">
       <div class="thumb"><img src="assets/card-soft.webp" srcset="assets/card-soft.webp 1x, assets/card-soft@1400.webp 2x" width="700" height="504" alt="Four printed layers the instant the last one lands, coloured by temperature" decoding="async"></div>
       <div class="body"><span class="tag" style="color:var(--soft)">Soft layer</span>
-      <h3>Building on material that has not set</h3>
-      <p>A conduction network through every bead gives each one a temperature history. A layer
-      laid on beads still above their solidification point is reported with the share of them
-      that were.</p>
-      <p class="lim">Absolute temperatures rest on uncalibrated coefficients.</p></div>
+      <h3>Printing on plastic that hasn't set</h3>
+      <p>Every bead gets a temperature history. When a layer goes down on beads that are still
+      soft, the report says so and gives the share that were.</p>
+      <p class="lim">The temperatures themselves aren't calibrated.</p></div>
     </article>
     <article class="card">
       <div class="thumb"><img src="assets/card-ooze.webp" srcset="assets/card-ooze.webp 1x, assets/card-ooze@1400.webp 2x" width="700" height="504" alt="A small printed corner and island, with the material lost during the travel between them" decoding="async"></div>
       <div class="body"><span class="tag" style="color:var(--ooze)">Ooze</span>
-      <h3>Material that left during travel</h3>
-      <p>The deposit is built from delivered flow divided by actual speed, so material leaving
-      the nozzle while nothing is being printed is counted.</p>
-      <p class="lim">Exact by mass balance; the cross-section's shape is asserted, not solved.</p></div>
+      <h3>Plastic lost while travelling</h3>
+      <p>The model follows the flow the hotend actually delivers, not just what the G-code
+      asks for, so plastic that leaks out during a travel move is counted.</p>
+      <p class="lim">The amount is exact. The shape it lands in is assumed.</p></div>
     </article>
     <article class="card">
-      <div class="body"><span class="tag mute">And</span>
-      <h3>Compare two versions of your piece</h3>
-      <p>Send two slices &mdash; different settings, or a tweaked design &mdash; and we check
-      both and lay the findings side by side, so you can see what the change bought you.</p>
-      <p class="lim">Every finding is a reading of the model. What the model does not know is
-      written out below, in full.</p></div>
+      <div class="body"><span class="tag mute">Two versions</span>
+      <h3>Comparing two slices</h3>
+      <p>Send two slices, with different settings or a changed design, and I check both and
+      put the findings side by side, so you can see what the change did.</p></div>
     </article>
   </div>
 </div></section>
@@ -695,392 +695,59 @@ html.nojs .nojs-note{display:block}
 <div class="lrule"></div>
 
 <section id="who"><div class="wrap">
-  <p class="eyebrow">Who it's for</p>
-  <h2>For anyone who would rather not find out on the print bed</h2>
-  <div class="mkts">
-    <article class="mkt" id="plastics">
-      <p class="state now">Available now</p>
-      <h3>Plastics</h3>
-      <p>PLA, PETG and TPU on desktop printers, from a single test piece to a batch.</p>
-      <dl>
-        <dt>Artists and sculptors</dt>
-        <dd>Draped strands, open meshes, hair, deliberate strings &mdash; the effects a slicer
-        has no preset for. We find the settings that give you the look before you burn a spool
-        finding them.</dd>
-        <dt>Home printers</dt>
-        <dd>A bridge that sags, a part covered in stringing, a tall piece that comes apart at
-        one layer. We find out why, and what to change.</dd>
-        <dt>Designers and small studios</dt>
-        <dd>Print-in-place, flexi and support-free models: see where each one sags or strings
-        before your buyers do, and which of two versions prints better.</dd>
-      </dl>
-      <p class="small mute">What you get: the sag, string, bonding, soft-layer and ooze checks
-      above, each tied to a layer and a place, plus the settings we'd change.</p>
-    </article>
-    <article class="mkt" id="ceramics">
-      <p class="state pilot">Pilot &middot; looking for potters</p>
-      <h3>Ceramics and paste</h3>
-      <p>Clay and other pastes on paste extruders, where a whole piece is lost to one bad
-      layer.</p>
-      <dl>
-        <dt>What we model today</dt>
-        <dd>How a paste flows out of the nozzle and stops on its own, how long each layer takes,
-        and where a toolpath crosses a gap with nothing under it.</dd>
-        <dt>What we're building</dt>
-        <dd>Walls that slump or buckle as they rise, and coils laid on purpose to fold into a
-        texture.</dd>
-        <dt>Why a pilot</dt>
-        <dd>Every clay body behaves differently, and none of ours is calibrated yet. Send us
-        photos and measurements of a few test pieces in your clay, and we calibrate the
-        simulation to it in return.</dd>
-      </dl>
-      <p class="small mute">Results for clay are a guide to which way a change goes, not a
-      measurement, until your clay is calibrated.</p>
-    </article>
-    <article class="mkt full" id="culinary">
-      <p class="state explore">Exploring &middot; looking for chocolatiers and chefs</p>
-      <h3>Culinary printing</h3>
-      <p>Chocolate, icing, soft cheese, doughs and pur&eacute;es, piped from a syringe or a food
-      printer. To the simulation a food is a melt or a paste like any other: pushed out under
-      pressure, laid down, and then either it sets or it has to hold up its own weight.</p>
-      <dl>
-        <div><dt>Chocolate sets the way plastic does</dt>
-        <dd>It leaves the nozzle warm and sets as it cools, so the questions we ask of plastic
-        carry over: does a line laid over a gap sag before it sets, and is the next layer landing
-        on chocolate that is still soft? It sets much closer to room temperature than plastic,
-        so it stays soft for longer, and cooling decides how fast you can build.</dd></div>
-        <div><dt>Cheese, icing and doughs never set</dt>
-        <dd>They stand because they are stiff enough to carry themselves, the way clay does. We
-        model how a paste like this flows out of the nozzle and stops. Whether a tall swirl or a
-        piped dome slumps is the part we're building, alongside clay walls.</dd></div>
-        <div><dt>What we'd look at for you</dt>
-        <dd>How thick a line comes out at a given pressure and speed, where a toolpath crosses
-        a gap with nothing under it, how long each layer gets before the next lands on it, and
-        which of two toolpaths does better on all three.</dd></div>
-        <div><dt>Why we're only exploring</dt>
-        <dd>No food is calibrated yet, and foods vary more than filaments do: the same
-        chocolate prints differently tempered and untempered. Send us photos and measurements
-        of a few test pieces and we calibrate the simulation to your recipe in return.</dd></div>
-      </dl>
-      <p class="small mute">We simulate how a piece prints, not whether it is safe to eat or
-      how it tastes. Until your recipe is calibrated, results are a guide to which way a
-      change goes, not a measurement.</p>
-    </article>
-  </div>
-</div></section>
-
-<section id="trust" class="break"><div class="wrap">
-  <p class="eyebrow">The science</p>
-  <h2>Why you can trust what we send back</h2>
-  <p>Our simulations come from a physics model of the melt, checked against published
-  measurements of real prints. The rest of this page is for anyone who wants the detail: how
-  it compares, how we search for settings, how sure the answers are, what it has been checked
-  against &mdash; and, plainly, what it can't tell you.</p>
-</div></section>
-
-<section id="gap"><div class="wrap">
-  <p class="eyebrow">Compared</p>
-  <div class="row">
-    <div>
-      <h2>More than a slicer preview, far quicker than a lab solver</h2>
-      <p>A slicer preview draws the toolpath and knows nothing about the plastic. A research
-      fluid solver models the melt but takes hours per millimetre. Neither tells you whether
-      your file will print, or which of two versions is better. That's the gap we work in.</p>
-      <div class="scroll"><table>
-        <thead><tr><th></th><th>Slicer preview</th><th class="ours">Our simulation</th><th>CFD / MPM</th></tr></thead>
-        <tbody>
-          <tr><td>What it models</td><td>Geometry of the toolpath</td>
-            <td class="ours">Flow, cooling, sag, bonding, ooze, threads</td>
-            <td>The free surface of the melt</td></tr>
-          <tr><td>Sag, stringing, weak bond</td><td>Not modelled</td>
-            <td class="ours">Flagged, with a layer and a position</td><td>In principle, at a cost</td></tr>
-          <tr><td>Cost per print</td><td>Instant</td>
-            <td class="ours">Seconds to minutes</td><td>Hours per mm of path</td></tr>
-          <tr><td>Try fifteen settings</td><td>Nothing to sweep</td>
-            <td class="ours">Minutes</td><td>No</td></tr>
-        </tbody>
-      </table></div>
-    </div>
-    <aside class="rail">
-      <p>The cost in the right-hand column is our own measurement of a full melt solver:
-      about 1 ms per step, and some 24,000 steps per millimetre of path.</p>
-    </aside>
-  </div>
-</div></section>
-
-<section id="explore"><div class="wide">
-  <p class="eyebrow">Trying settings</p>
-  <h2>We try every combination, and render each one</h2>
-  <p>For a question like &ldquo;how much retraction stops the stringing?&rdquo; we run every
-  combination of the settings involved and render them all at the same scale, so you can see
-  exactly where the problem stops.</p>
-  <div class="row" style="margin-top:var(--s5)">
-    <figure>
-      <img src="assets/sheet-strings.webp" srcset="assets/sheet-strings.webp 1x, assets/sheet-strings@2508.webp 2x" width="1254" height="847" alt="Fifteen rendered variants tiled in a grid, labelled with their retraction and travel speed; the strings disappear between two rows" decoding="async">
-      <figcaption>Retraction against travel speed on a two-tower string test. The threads stop
-      between 0.5 and 0.7 mm, and nothing in between is missing: 0.7 and 0.85 mm both resolve
-      it.</figcaption>
-    </figure>
-    <aside class="rail">
-      <p><b>Why a cliff.</b> A thread is drawn only by pressure still stored in the melt, and a
-      retraction first has to take up the machine's mechanical play — 0.5 mm on this card.</p>
-      <p>Up to that point nothing is pulled back. The threads keep their count and their
-      10.3 mm length and only thin, 126 to 110 µm, because the retract and unretract moves add
-      dwell and the hotend oozes in place instead of into the string: 0.001 mm³ left standing
-      at 0 mm, 0.29 mm³ at 0.5 mm.</p>
-      <p>Past the play the melt is drawn back for real. Flow during travels collapses from 0.98
-      to 0.09 mm³ and no thread forms. Sampled finer, the edge is between 0.60 and 0.65 mm.</p>
-    </aside>
-  </div>
-  <div class="embed">
-    <iframe loading="lazy" title="Interactive results for the string sweep"
-            src="assets/sweep-strings/results.html"></iframe>
-    <div class="fallback"><p>The interactive sweep page needs a wider screen.
-      <a href="assets/sweep-strings/results.html">Open it on its own &rarr;</a></p></div>
-    <div class="cap"><span>The interactive results page from that study &mdash; pick a
-      measurement, pick a setting, and hover any run.</span>
-      <a href="assets/sweep-strings/results.html" target="_blank" rel="noopener">Open standalone &rarr;</a></div>
-  </div>
-</div></section>
-
-<div class="lrule"></div>
-
-<section id="search"><div class="wide">
-  <p class="eyebrow">Searching</p>
-  <div class="row">
-    <div>
-      <h2>Or we search for the best settings for a goal</h2>
-      <p>When there are too many combinations to try them all, we search instead: give us a
-      goal &mdash; <em>as little sag as possible, while each layer still fuses well</em> &mdash;
-      and the search walks toward it, narrowing in as it goes. On this bridge, three settings
-      to a thirty-second of their range took <strong>35 runs</strong>; a five-value grid would
-      be 125, and still coarser.</p>
-    </div>
-    <aside class="rail">
-      <p>Each point was run three times, under three cooling assumptions, so this search cost
-      105 simulations.</p>
-      <p>The result is a local optimum to the step it reports. Its neighbours are listed, and a
-      winner found on the edge of the box is flagged as one.</p>
-    </aside>
-  </div>
-  <div class="embed">
-    <iframe loading="lazy" title="Interactive results for the constrained drape search"
-            src="assets/search-drape/results.html"></iframe>
-    <div class="fallback"><p>The interactive search page needs a wider screen.
-      <a href="assets/search-drape/results.html">Open it on its own &rarr;</a></p></div>
-    <div class="cap"><span>Every point the search tried, in the order it tried them.</span>
-      <a href="assets/search-drape/results.html" target="_blank" rel="noopener">Open standalone &rarr;</a></div>
-  </div>
-</div></section>
-
-<div class="frieze" role="img" aria-label="A strip of simulated PLA, printed by this project&#x27;s drape pattern: four layers of strand drooping into each other across the span. Parameters: drape_layers=4, fan=0, pitch=1.2, post_layers=12, post_width=5, span=24, speed=22, strands=3, temperature=215." style="background-image:url(assets/frieze-sag.webp)"></div>
-
-<section id="bands"><div class="wrap">
-  <p class="eyebrow">How sure</p>
-  <h2>We tell you when an answer is solid &mdash; and when it isn't</h2>
-  <div class="two">
-    <div>
-      <p>Every metric can be re-run with each uncertain coefficient moved on its own to an end
-      of its published range — cooling, zero-shear viscosity, surface tension, activation
-      energy. Each metric comes back with a low and a high.</p>
-      <p>Every pair of variants is then checked for whether it <strong>keeps its order in every
-      scenario</strong>. The scenarios are shared between variants, so this is a paired
-      comparison: a band wider than the gap between two variants does not by itself make their
-      order uncertain.</p>
-      <p class="small mute">A range written for one material is never borrowed for one it does
-      not cover.</p>
-    </div>
-    <div class="plot"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img"
-     aria-labelledby="opTitle opDesc" font-family="ui-monospace, Menlo, Consolas, monospace">
-  <title id="opTitle">Two banded comparisons: one whose order holds, one whose order flips</title>
-  <desc id="opDesc">Each variant is drawn as a band from its low to its high scenario with a
-    dot at the nominal value. Thin lines join the two variants within the same scenario. On
-    the left the joining lines never cross, so A beats B in every scenario even though the
-    bands overlap. On the right they cross, so the order is not decided.</desc>
-
-  <style>
-    .ink   { fill: var(--ink, #e8e7e1); }
-    .mute  { fill: var(--ink-mute, #8a8a84); }
-    .rule  { stroke: var(--rule, #3a3a37); stroke-width: 1; }
-    .band  { fill: var(--band, #9a9a92); fill-opacity: .15;
-             stroke: var(--band, #9a9a92); stroke-opacity: .55; stroke-width: 1; }
-    .cap2  { stroke: var(--band, #9a9a92); stroke-opacity: .8; stroke-width: 1.4; }
-    .dot   { fill: var(--ink, #e8e7e1); }
-    .hold  { stroke: var(--ok, #58c08a); stroke-width: 1.6; fill: none; }
-    .flip  { stroke: var(--warn, #ff9a3c); stroke-width: 1.6; fill: none; }
-    .lbl   { font-size: 13px; }
-    .hdr   { font-size: 14px; font-weight: 600; letter-spacing: .02em; }
-    .cap   { font-size: 12px; }
-  </style>
-
-  <!-- left panel: the order holds -->
-  <g>
-    <text x="60" y="34" class="ink hdr">order holds</text>
-    <text x="60" y="52" class="mute cap">bands overlap, every scenario agrees</text>
-    <line x1="60" y1="240" x2="300" y2="240" class="rule"/>
-    <rect x="107" y="136.8" width="26" height="60.8" class="band" rx="2"/>
-    <line x1="107" y1="136.8" x2="133" y2="136.8" class="cap2"/>
-    <line x1="107" y1="197.6" x2="133" y2="197.6" class="cap2"/>
-    <rect x="227" y="85.6"  width="26" height="70.4" class="band" rx="2"/>
-    <line x1="227" y1="85.6" x2="253" y2="85.6" class="cap2"/>
-    <line x1="227" y1="156"  x2="253" y2="156"  class="cap2"/>
-    <path class="hold" d="M120 197.6 L240 156"/>
-    <path class="hold" d="M120 172   L240 127.2"/>
-    <path class="hold" d="M120 136.8 L240 85.6"/>
-    <circle cx="120" cy="172"   r="4.5" class="dot"/>
-    <circle cx="240" cy="127.2" r="4.5" class="dot"/>
-    <text x="120" y="262" class="ink lbl" text-anchor="middle">A</text>
-    <text x="240" y="262" class="ink lbl" text-anchor="middle">B</text>
-    <text x="60" y="288" class="mute cap">A wins. Report it.</text>
-  </g>
-
-  <!-- right panel: the order flips -->
-  <g>
-    <text x="440" y="34" class="ink hdr">order flips</text>
-    <text x="440" y="52" class="mute cap">one scenario reverses the ranking</text>
-    <line x1="440" y1="240" x2="680" y2="240" class="rule"/>
-    <rect x="487" y="108"   width="26" height="80"   class="band" rx="2"/>
-    <line x1="487" y1="108" x2="513" y2="108" class="cap2"/>
-    <line x1="487" y1="188" x2="513" y2="188" class="cap2"/>
-    <rect x="607" y="133.6" width="26" height="38.4" class="band" rx="2"/>
-    <line x1="607" y1="133.6" x2="633" y2="133.6" class="cap2"/>
-    <line x1="607" y1="172"   x2="633" y2="172"   class="cap2"/>
-    <path class="flip" d="M500 188   L620 172"/>
-    <path class="flip" d="M500 159.2 L620 152.8"/>
-    <path class="flip" d="M500 108   L620 133.6"/>
-    <circle cx="500" cy="159.2" r="4.5" class="dot"/>
-    <circle cx="620" cy="152.8" r="4.5" class="dot"/>
-    <text x="500" y="262" class="ink lbl" text-anchor="middle">A</text>
-    <text x="620" y="262" class="ink lbl" text-anchor="middle">B</text>
-    <text x="440" y="288" class="mute cap">Undecided. Say so.</text>
-  </g>
-</svg></div>
-  </div>
-  <div class="row" style="margin-top:var(--s6)">
-    <div class="plot">
-      <img src="assets/tornado.dark.svg" data-dark="assets/tornado.dark.svg" data-light="assets/tornado.light.svg" alt="Tornado plot showing how far each parameter moves each measured quantity" width="670" height="396" decoding="async">
-    </div>
-    <aside class="rail">
-      <p>A sensitivity screen runs before any calibration, so the effort goes to the parameters
-      that move the answer.</p>
-      <p>Here the standoff ratio and the Carreau time dominate. Density and surface tension
-      barely register on most of the outputs.</p>
-    </aside>
-  </div>
-</div></section>
-
-<section id="validation"><div class="wrap">
-  <p class="eyebrow">How it knows</p>
-  <div class="row">
-    <div>
-      <h2>Checked against closed forms and other people's measurements</h2>
-      <p>Where a number is a prediction it says so. Where something was fitted it says that
-      instead. One row below is a fit, and it is marked.</p>
-      <div class="scroll"><table class="vtab">
-        <thead><tr><th>What was checked</th><th class="n">Result</th><th>Against</th></tr></thead>
-        <tbody>
-          <tr><td>Printed PLA strand sag, fan off</td><td class="n">0.94&times;</td>
-            <td>published 20 mm printed strands, 1.2 mm nozzle; band 0.71&ndash;1.15&times;, nothing fitted</td></tr>
-          <tr><td>Printed strand sag, fan on &mdash; <strong>level fitted</strong></td>
-            <td class="n">0.080</td>
-            <td>RMS in log across the same eight published fan-on rows, below the paper's own CFD
-            at 0.097, rank correlation 0.90. The one unmeasured number &mdash; the air speed at the
-            strand &mdash; was fitted on these rows to put the level at 1.00&times;, so this panel
-            tests the <em>shape</em> of the fan's effect and not its level.</td></tr>
-          <tr><td>Conduction into the layers below a printing wall</td><td class="n">3&ndash;5 K RMS</td>
-            <td>published infrared of a printing ABS wall. The same comparison puts the model
-            10&ndash;30 K hot in the first half second; that half is in the limits below.</td></tr>
-          <tr><td>Power-law Poiseuille, centreline</td><td class="n">&minus;1.35%</td><td>closed form</td></tr>
-          <tr><td>Bingham plug width</td><td class="n">&minus;2.88%</td><td>closed form</td></tr>
-          <tr><td>Bead area against delivered flow over speed</td><td class="n">&minus;0.45%</td>
-            <td>mass balance, at validation resolution, float64</td></tr>
-          <tr><td>Whole-file mass, 5.4 M substeps</td><td class="n">&minus;0.000%</td>
-            <td>the integral of the hotend's delivered flow</td></tr>
-          <tr><td>Thermal energy balance</td><td class="n">1e&minus;13</td><td>conservation</td></tr>
-        </tbody>
-      </table></div>
-    </div>
-    <aside class="rail">
-      <p>Where a published experiment is used for calibration it is never also used for
-      validation, and the split is written down.</p>
-      <p>An unmet criterion is recorded as unmet. The decision register names the gates this
-      project has not passed, and why.</p>
-    </aside>
-  </div>
+  <h2>Who this is for</h2>
+  <ul>
+    <li><b>Artists and sculptors</b> after an effect no slicer has a preset for: drapes, open
+    meshes, hair, deliberate strings.</li>
+    <li><b>People printing at home</b> with a bridge that sags, a part covered in strings,
+    or a tall piece that splits at one layer.</li>
+    <li><b>Designers selling models</b>, especially print-in-place or support-free ones, who
+    want to know which version prints better before their buyers find out.</li>
+  </ul>
+  <p>PLA, PETG and TPU on desktop printers are what I do now. Clay and food work as described
+  above, in exchange for calibration data.</p>
 </div></section>
 
 <div class="lrule"></div>
 
 <section id="limits"><div class="wrap">
-  <p class="eyebrow">Domain of validity</p>
-  <h2>What the simulation can't tell you</h2>
-  <p>We'll say up front if your question falls in one of these.</p>
-  <div class="scroll"><table>
-    <thead><tr><th>Region</th><th>What is wrong with it</th></tr></thead>
-    <tbody>
-      <tr><td>Material data</td><td><strong>Uncalibrated.</strong> Our materials use published,
-        order-of-magnitude values, so results are best read as comparisons &mdash; this setting
-        against that one &mdash; until a material has been measured.</td></tr>
-      <tr><td>Stringing</td><td>Under-reported, and the temperature trend is the wrong way round:
-        in this model a hotter melt strings less, because ooze comes only from stored pressure.
-        The retraction axis is sound; a temperature axis on stringing is not.</td></tr>
-      <tr><td>Bead cross-section shape</td><td>No claim, at any resolution. The melt solver's free
-        surface diverges under grid refinement, so the shape it produces is a property of the
-        grid. Mass converges; the free surface runs away.</td></tr>
-      <tr><td>Bond</td><td>A relative clock, not a strength. Two independent published fits agree
-        only to about 1.5&times; on every file, and neither was measured on the filament you
-        would use.</td></tr>
-      <tr><td>Absolute temperatures and times</td><td>Heat-transfer coefficients to air, fan and
-        bed are uncalibrated. Against published infrared of a printing wall the model runs
-        10&ndash;30 K hot in the first half second, so bond clocks err high. Their ranking is
-        unaffected.</td></tr>
-      <tr><td>Lateral interfaces</td><td>Perimeter-to-perimeter and infill-to-perimeter bonding is
-        not measured at all. Only layer-to-layer interfaces carry a clock.</td></tr>
-      <tr><td>Ground truth</td><td>There is no printer here. Everything checked against reality is
-        checked against someone else's published measurement.</td></tr>
-    </tbody>
-  </table></div>
+  <h2>What it can't tell you</h2>
+  <p>I'll tell you up front if your question runs into one of these.</p>
+  <ul>
+    <li><b>Material data is generic.</b> The materials use published values, not
+    measurements of your spool. Results are most reliable as comparisons between
+    settings.</li>
+    <li><b>Stringing is under-counted, and temperature works the wrong way.</b> In this model
+    a hotter nozzle strings less, which is backwards. Retraction results are sound;
+    temperature results on stringing aren't.</li>
+    <li><b>The shape of each bead is assumed, not computed.</b> The amount of plastic in it
+    is exact.</li>
+    <li><b>Bond results are relative.</b> They show which layer is weakest, not how strong
+    it is. Bonding between neighbouring lines in the same layer isn't checked at all.</li>
+    <li><b>Temperatures read high at first.</b> In the first half second after a bead lands
+    the model runs 10&ndash;30&nbsp;&deg;C hot, so welding times read high. Which layer
+    comes out weakest doesn't change.</li>
+    <li><b>I don't have a printer.</b> Everything checked against reality is checked against
+    measurements other people have published.</li>
+  </ul>
+  <p>How the simulation has been checked, how settings are searched and how uncertainty is
+  handled are on <a href="methods.html">the methods page</a>.</p>
 </div></section>
-
-<div class="frieze" role="img" aria-label="A strip of simulated PLA, printed by this project&#x27;s modulated pattern: beads swelling and pinching as the commanded flow swings along them. Parameters: fan=0, flow_amp=0.55, lead=4, length=24, lines=6, pitch=0.8, speed=35, temperature=215, wavelength=6." style="background-image:url(assets/frieze-flow.webp)"></div>
-
-<section id="materials"><div class="wrap">
-  <p class="eyebrow">Materials</p>
-  <div class="row">
-    <div>
-      <h2>Plastics, through clay, to cement-based mortar</h2>
-      <p>The same model covers thermoplastics like PLA and ABS, ceramic clays, and even
-      cement-based mortars for large-format printing. Switching material changes the numbers we
-      put in, not the simulation itself.</p>
-      <p>Large-nozzle work is the quickest to simulate per piece: a ten-layer, three-metre mortar
-      wall takes about 23 minutes.</p>
-    </div>
-    <aside class="rail">
-      <p>Every material is uncalibrated until it has been measured. If you can print a few test
-      pieces for us, we can calibrate yours.</p>
-    </aside>
-  </div>
-</div></section>
-
-<div class="lrule"></div>
-
-
 
 <div class="lrule"></div>
 
 <section id="contact"><div class="wrap">
-  <p class="eyebrow">Get in touch</p>
   <div class="row">
     <div>
-      <h2>Tell us about your print.</h2>
-      <p class="lede">Upload your model and tell us what you want from it. We run the analysis
-      and send you a report when it's done.</p>
+      <h2>Ask about a print</h2>
+      <p class="lede">Tell me what you're printing and what's going wrong, or what effect
+      you're after. Add the model if you have it.</p>
 
       <form class="req" id="reqForm" novalidate>
         <div class="f2">
           <label class="fld"><span>Your name</span>
             <input id="rqName" name="name" autocomplete="name" required maxlength="120"></label>
-          <label class="fld"><span>How should we reach you?</span>
+          <label class="fld"><span>How should I reach you?</span>
             <input id="rqContact" name="contact" placeholder="Email, or another way" required
                    maxlength="200" autocomplete="email"></label>
         </div>
@@ -1121,22 +788,21 @@ html.nojs .nojs-note{display:block}
         </div>
         <div class="fsend">
           <button class="cta" type="submit" id="rqSend">Send request</button>
-          <p class="fnote">Only we can read what you send. We reply using the contact you give.</p>
+          <p class="fnote">Only I can read what you send. I'll reply to the contact you give.</p>
         </div>
         <p class="fmsg" id="rqMsg" role="status" aria-live="polite"></p>
         <div class="fallback-copy" id="rqCopyBox" hidden>
-          <p>This view of the page can't send the form &mdash; it needs you signed in to Claude
-          with access to this page. Copy your request and send it to whoever shared the page with
-          you:</p>
+          <p>This copy of the page can't send the form. Copy your request and send it to
+          whoever pointed you to this page:</p>
           <textarea id="rqCopyText" rows="7" readonly></textarea>
           <button type="button" class="ghostbtn" id="rqCopy">Copy request</button>
         </div>
       </form>
       <div class="sent" id="rqSent" hidden>
-        <h3>Thanks &mdash; we have it.</h3>
-        <p id="rqSentModel" hidden>Your model <b id="rqSentFile"></b> is in. We'll analyse it and
-        send your report to <b class="rqTo"></b> when the analysis is complete.</p>
-        <p id="rqSentPlain">We'll get back to you at <b class="rqTo"></b>.</p>
+        <h3>Thanks, I have it.</h3>
+        <p id="rqSentModel" hidden>Your model <b id="rqSentFile"></b> is in. I'll run it and
+        send the report to <b class="rqTo"></b> when it's done.</p>
+        <p id="rqSentPlain">I'll get back to you at <b class="rqTo"></b>.</p>
         <button type="button" class="ghostbtn" id="rqAgain">Send another request</button>
       </div>
 
@@ -1147,9 +813,8 @@ html.nojs .nojs-note{display:block}
       </div>
     </div>
     <aside class="rail">
-      <p>And plainly: we are looking for photos and measurements of real prints to calibrate
-      against. If you can tell us how your piece actually came out, that helps us as much as
-      the report helps you.</p>
+      <p>If you've already printed the piece, a photo of how it came out helps a lot. It's the
+      only way I get to check the simulation against a real print.</p>
     </aside>
   </div>
 </div></section>
@@ -1157,11 +822,11 @@ html.nojs .nojs-note{display:block}
 <footer><div class="wrap">
   <p class="nojs-note small"><strong>JavaScript is off.</strong> The page reads normally; the
   findings list, the comparison and the theme toggle are static.</p>
-  <p>PrintSim &mdash; 3D-print consulting, backed by a physics simulation of the print.
+  <p>PrintSim: 3D-print consulting, backed by a physics simulation of the print.
   <!-- licence: undecided, see docs/landing-page-plan.md open question 1 --></p>
-  <p class="small">Every picture and number here comes from our own simulations. The strips
-  between sections are prints we simulated.
-  Ask us for the detail behind any result.</p>
+  <p class="small">Every picture and number on this page comes from the simulation, including
+  the strips between sections.
+  Ask me for the files behind any result.</p>
 </div></footer>
 
 <script>
@@ -1338,7 +1003,7 @@ document.documentElement.classList.remove('nojs');
     if (!f) return;
     const ext = (f.name.split('.').pop() || '').toLowerCase();
     if (ext !== 'stl' && ext !== 'obj') { model = null; showFile(); drop.classList.add('bad'); say('That file isn’t an STL or OBJ. Export one from your software, or add a link below instead.', true); return; }
-    if (f.size > MAX_BYTES) { model = null; showFile(); drop.classList.add('bad'); say('That file is ' + mb(f.size) + '. The limit is 100 MB — add a link to it below instead.', true); return; }
+    if (f.size > MAX_BYTES) { model = null; showFile(); drop.classList.add('bad'); say('That file is ' + mb(f.size) + '. The limit is 100 MB. Add a link to it below instead.', true); return; }
     model = f; showFile(); say('');
   };
   fileIn.addEventListener('change', () => pick(fileIn.files[0]));
@@ -1437,7 +1102,7 @@ document.documentElement.classList.remove('nojs');
       $('rqCopyText').value = asText(r);
       $('rqCopyBox').hidden = false;
       say(e && e.fallback ? '' : e && e.model
-        ? 'We couldn’t read or upload that model file. Nothing was sent — try exporting it again, add a link instead, or copy your request below.'
+        ? 'I couldn’t read or upload that model file. Nothing was sent — try exporting it again, add a link instead, or copy your request below.'
         : 'That didn’t go through. Nothing was sent — you can copy your request below.', !(e && e.fallback));
     } finally { send.disabled = false; }
   });
